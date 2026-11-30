@@ -1,0 +1,35 @@
+schema: spec-driven
+
+context: |
+  Product: Arnic DTR, an online Daily Time Record system (Philippines).
+  Attendance is verified by an authorised verifier (Lead on Duty, temporary verifier,
+  or manager) displaying a rotating QR code on their own phone; employees scan it with
+  their own authenticated account. There is no fixed kiosk.
+  Full approved design and decision log: docs/SDD.md (source of truth for design decisions).
+
+  Tech stack: single Next.js (App Router) web app, TypeScript, PostgreSQL,
+  Drizzle ORM with SQL migrations, Better Auth (database sessions, username, TOTP),
+  Zod at API boundaries, `qrcode` for QR rendering, Vitest + Playwright for tests.
+  UI: Tailwind CSS + shadcn/ui (owned components in src/components/ui, Radix primitives),
+  lucide-react icons, next-themes, react-hook-form, TanStack Table. Two shells:
+  mobile app (employees, verifiers) and back-office console (managers, admins).
+  Design tokens in src/styles/tokens.css; statuses always use StatusBadge (icon + text);
+  WCAG 2.1 AA required.
+
+  Non-negotiable principles:
+  - Server/database time is the only official time; never trust client timestamps.
+  - attendance_events and audit_log are append-only (enforced in the database);
+    corrections add new events, never edit.
+  - Authorisation is checked in every route handler (requireActor + policies),
+    never only in Next.js middleware.
+  - Location/device signals flag for manager review; they never block attendance.
+  - No new infrastructure beyond the app, PostgreSQL and one daily scheduled script
+    (no Redis, queues or WebSockets).
+  - Philippine Data Privacy Act (RA 10173): data minimisation, 90-day evidence retention.
+
+rules:
+  specs:
+    - Use business terms from docs/SDD.md section 1.4 (verifier, duty assignment, temporary grant, exception clock-out).
+  tasks:
+    - Every task touching attendance writes must include or reference its tests.
+    - Keep tasks small enough to finish in one session.

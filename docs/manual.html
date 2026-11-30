@@ -1,0 +1,1610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arnic DTR Manual</title>
+<meta name="description" content="User guide, administrator guide and technical manual for Arnic DTR, the verified daily time record.">
+<style>
+:root {
+  --bg: #f7f9fb; --surface: #ffffff; --muted-bg: #eef2f6; --text: #1b2330; --muted: #5a6475;
+  --border: #dde3ea; --primary: #0b5d91; --primary-soft: #e3f0f8; --code-bg: #f1f4f8;
+  --ok: #17663d; --ok-soft: #e2f4e9; --warn: #7a4d00; --warn-soft: #fdf1d8;
+  --temp: #5b2fa6; --temp-soft: #efe9fb; --corr: #1f4f99; --corr-soft: #e6eefb;
+  --bad: #a3271b; --bad-soft: #fbe7e4; --neutral: #4a5465; --neutral-soft: #edf0f4;
+  --radius: 12px; --sidebar: 280px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --muted-bg: #222a35; --text: #e8edf3; --muted: #a8b2c0;
+    --border: #2d3644; --primary: #7cc4ef; --primary-soft: #1d3346; --code-bg: #202833;
+    --ok: #8fe0b0; --ok-soft: #173a28; --warn: #f3cf7c; --warn-soft: #3d2f12;
+    --temp: #cdb7f6; --temp-soft: #2f2447; --corr: #a9c6f5; --corr-soft: #1e2d46;
+    --bad: #f5a99f; --bad-soft: #462220; --neutral: #c7cfdb; --neutral-soft: #262e3a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --muted-bg: #222a35; --text: #e8edf3; --muted: #a8b2c0;
+  --border: #2d3644; --primary: #7cc4ef; --primary-soft: #1d3346; --code-bg: #202833;
+  --ok: #8fe0b0; --ok-soft: #173a28; --warn: #f3cf7c; --warn-soft: #3d2f12;
+  --temp: #cdb7f6; --temp-soft: #2f2447; --corr: #a9c6f5; --corr-soft: #1e2d46;
+  --bad: #f5a99f; --bad-soft: #462220; --neutral: #c7cfdb; --neutral-soft: #262e3a;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--primary); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+code, kbd, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 5px; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 0 0.35em; background: var(--surface); }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 10; }
+.skip:focus { left: 8px; }
+
+.layout { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
+nav.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--border); background: var(--surface); padding: 20px 16px 32px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 1.05rem; margin-bottom: 16px; }
+.brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--primary); color: var(--surface); font-size: 0.7rem; font-weight: 800; }
+.toc-search { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 0.9rem; margin-bottom: 14px; }
+.toc h2 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 18px 8px 6px; }
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li a { display: block; padding: 5px 8px; border-radius: 7px; color: var(--text); text-decoration: none; font-size: 0.92rem; }
+.toc li a:hover { background: var(--muted-bg); }
+.toc li a.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.toc li li a { padding-left: 20px; font-size: 0.86rem; color: var(--muted); }
+.toc-tools { display: flex; gap: 6px; margin-top: 20px; flex-wrap: wrap; }
+.toc-tools button { font: inherit; font-size: 0.82rem; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+
+main { min-width: 0; padding: 32px clamp(16px, 4vw, 56px) 80px; }
+.content { max-width: 880px; }
+header.hero { background: linear-gradient(135deg, var(--primary-soft), var(--surface)); border: 1px solid var(--border); border-radius: 18px; padding: 28px; margin-bottom: 28px; }
+header.hero h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.02em; }
+header.hero p { margin: 6px 0 0; color: var(--muted); max-width: 64ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+
+section.part { margin-top: 56px; }
+.part-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); font-weight: 700; }
+h2 { font-size: 1.6rem; margin: 6px 0 12px; letter-spacing: -0.01em; }
+h3 { font-size: 1.22rem; margin: 36px 0 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+h4 { font-size: 1.02rem; margin: 22px 0 6px; }
+p, li { max-width: 72ch; }
+.lede { color: var(--muted); font-size: 1.04rem; }
+
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 16px 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.card h4 { margin-top: 0; }
+.card p { margin: 6px 0 0; font-size: 0.94rem; color: var(--muted); }
+.card a.go { display: inline-block; margin-top: 8px; font-weight: 600; font-size: 0.92rem; }
+
+.callout { border-radius: var(--radius); padding: 12px 16px; margin: 16px 0; border: 1px solid; }
+.callout strong:first-child { display: block; margin-bottom: 2px; }
+.note { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 30%, transparent); }
+.tip { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.danger { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+
+ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 14px 0; }
+ol.steps > li { counter-increment: step; position: relative; padding: 2px 0 12px 44px; }
+ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: var(--surface); display: grid; place-items: center; font-weight: 700; font-size: 0.88rem; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); margin: 14px 0; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: var(--muted-bg); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.b-ok { background: var(--ok-soft); color: var(--ok); }
+.b-warn { background: var(--warn-soft); color: var(--warn); }
+.b-temp { background: var(--temp-soft); color: var(--temp); }
+.b-corr { background: var(--corr-soft); color: var(--corr); }
+.b-bad { background: var(--bad-soft); color: var(--bad); }
+.b-neutral { background: var(--neutral-soft); color: var(--neutral); }
+.method { font-family: ui-monospace, Menlo, monospace; font-size: 0.76rem; font-weight: 700; padding: 1px 6px; border-radius: 5px; }
+.GET { background: var(--ok-soft); color: var(--ok); } .POST { background: var(--corr-soft); color: var(--corr); }
+.PUT, .PATCH { background: var(--warn-soft); color: var(--warn); }
+
+.flow { display: grid; gap: 10px; margin: 18px 0; }
+.flow-row { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: start; }
+.flow-actor { font-weight: 700; font-size: 0.86rem; padding: 8px 10px; border-radius: 10px; background: var(--muted-bg); text-align: center; }
+.flow-step { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 0.93rem; }
+
+details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin: 8px 0; }
+details.faq summary { cursor: pointer; font-weight: 600; }
+details.faq[open] summary { margin-bottom: 6px; }
+
+.mobile-toc { display: none; }
+.back-top { display: inline-block; margin-top: 10px; font-size: 0.85rem; }
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { display: none; }
+  .mobile-toc { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 20px; }
+  .mobile-toc summary { font-weight: 600; cursor: pointer; }
+  .mobile-toc ul { padding-left: 18px; }
+  .flow-row { grid-template-columns: 1fr; }
+  .flow-actor { text-align: left; }
+}
+@media print {
+  nav.toc, .mobile-toc, .toc-tools, .back-top, .skip { display: none !important; }
+  .layout { display: block; }
+  body { background: #fff; color: #000; }
+  main { padding: 0; }
+  section.part { break-before: page; }
+  details.faq { break-inside: avoid; }
+  details.faq > *:not(summary) { display: block !important; }
+  a { color: #000; }
+  .table-wrap, pre, .card, .callout { break-inside: avoid; }
+}
+
+/* ---------- interactive diagrams ---------- */
+figure.diagram { margin: 22px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 16px 14px; }
+figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
+.diag-hint { color: var(--muted); font-size: 0.88rem; margin: 2px 0 12px; }
+.diag-canvas { overflow-x: auto; }
+.diagram svg { width: 100%; height: auto; display: block; min-width: 560px; }
+.diagram svg text { fill: var(--text); font-family: inherit; font-size: 13px; pointer-events: none; }
+.diagram svg text.t { font-weight: 600; }
+.diagram svg text.sub, .diagram svg text.lbl { fill: var(--muted); font-size: 11.5px; }
+.diagram svg text.lbl-strong { fill: var(--text); font-size: 12px; font-weight: 600; }
+.d-node rect, .d-box rect, .d-head rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
+.d-node { cursor: pointer; outline: none; }
+.d-node:hover rect { stroke: var(--primary); }
+.d-node:focus-visible rect { stroke: var(--primary); stroke-width: 3; }
+.d-node.active rect { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2.5; }
+.d-head rect { fill: var(--muted-bg); }
+.d-group { fill: var(--muted-bg); stroke: var(--border); stroke-dasharray: 5 4; }
+.d-life { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.d-edge { stroke: var(--muted); stroke-width: 1.6; fill: none; marker-end: url(#arrow); transition: stroke .15s; }
+.d-edge.dim { opacity: .35; }
+.d-edge.active { stroke: var(--primary); stroke-width: 3; marker-end: url(#arrow-active); opacity: 1; }
+.d-edge.pass { stroke: var(--ok); stroke-width: 3; marker-end: url(#arrow-ok); }
+.d-edge.fail { stroke: var(--bad); stroke-width: 3; marker-end: url(#arrow-bad); }
+.d-box.pass rect { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 2.5; }
+.d-box.fail rect { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 2.5; }
+.d-box.muted { opacity: .4; }
+.d-msg { cursor: pointer; outline: none; }
+.d-msg .hit { stroke: transparent; stroke-width: 18; fill: none; }
+.d-msg:focus-visible .d-edge { stroke: var(--primary); stroke-width: 3; }
+.d-msg circle { fill: var(--muted-bg); stroke: var(--border); }
+.d-msg.active circle { fill: var(--primary); stroke: var(--primary); }
+.d-msg.active circle + text { fill: var(--surface); }
+.d-msg.done .d-edge { stroke: var(--text); opacity: .55; }
+.diag-panel { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--muted-bg); min-height: 64px; }
+.diag-panel p { margin: 4px 0 0; }
+.diag-panel .files { font-size: 0.86rem; color: var(--muted); }
+.diag-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+.diag-controls button, .diag-controls select { font: inherit; font-size: 0.88rem; padding: 7px 12px; min-height: 40px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+.diag-controls button.primary { background: var(--primary); border-color: var(--primary); color: var(--surface); font-weight: 600; }
+.diag-controls button:hover { border-color: var(--primary); }
+.diag-controls .spacer { flex: 1; }
+.diag-controls .readout { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.88rem; }
+.diag-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 12px; }
+.diag-form label { display: grid; gap: 4px; font-size: 0.86rem; font-weight: 600; }
+.diag-form select, .diag-form input[type=range] { font: inherit; font-weight: 400; font-size: 0.92rem; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); width: 100%; }
+.diag-form input[type=range] { padding: 0; accent-color: var(--primary); }
+.result { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.result.ok { background: var(--ok-soft); color: var(--ok); }
+.result.bad { background: var(--bad-soft); color: var(--bad); }
+.result.warn { background: var(--warn-soft); color: var(--warn); }
+.sim-log { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; max-height: 220px; overflow-y: auto; }
+.sim-log li { display: flex; gap: 10px; align-items: baseline; font-size: 0.9rem; padding: 6px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border); }
+.sim-log .when { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 64px; }
+.qr-win { stroke: var(--border); }
+.qr-win.even { fill: var(--muted-bg); }
+.qr-win.odd { fill: var(--surface); }
+.qr-overlap { fill: var(--warn-soft); }
+.qr-valid { fill: var(--ok); opacity: .85; }
+.qr-valid.expired { fill: var(--bad); }
+.qr-marker { stroke: var(--text); stroke-width: 2; }
+.qr-gen { stroke: var(--primary); stroke-width: 2; stroke-dasharray: 4 3; }
+.diagram-index { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); padding: 0; list-style: none; }
+.diagram-index li { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.93rem; }
+@media print { .diag-controls, .diag-form { display: none !important; } figure.diagram { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker>
+<marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--primary)"/></marker>
+<marker id="arrow-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ok)"/></marker>
+<marker id="arrow-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--bad)"/></marker>
+</defs></svg>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">DTR</span>Arnic DTR Manual</div>
+  <label for="toc-filter" class="visually-hidden" style="position:absolute;left:-999px">Filter contents</label>
+  <input id="toc-filter" class="toc-search" type="search" placeholder="Filter contents…">
+  <h2>Start here</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#quick-start">Quick start by role</a></li>
+    <li><a href="#concepts">Key ideas</a></li>
+  </ul>
+  <h2>User guide</h2>
+  <ul>
+    <li><a href="#employees">Employees</a>
+      <ul>
+        <li><a href="#sign-in">Signing in</a></li>
+        <li><a href="#clock-in-out">Clocking in and out</a></li>
+        <li><a href="#home-screen">Your home screen</a></li>
+        <li><a href="#exception-out">No verifier available</a></li>
+        <li><a href="#history">History</a></li>
+        <li><a href="#corrections">Requesting a correction</a></li>
+        <li><a href="#profile">Profile and your data</a></li>
+        <li><a href="#timesheet">Your timesheet</a></li>
+        <li><a href="#my-schedule">Your schedule and leave</a></li>
+        <li><a href="#overtime-request">Asking for overtime</a></li>
+        <li><a href="#payslips">Your payslips</a></li>
+      </ul>
+    </li>
+    <li><a href="#leads">Leads on Duty</a></li>
+    <li><a href="#temp-verifiers">Temporary verifiers</a></li>
+    <li><a href="#managers">Managers</a></li>
+    <li><a href="#payroll">Payroll</a>
+      <ul>
+        <li><a href="#payroll-setup">Setting up</a></li>
+        <li><a href="#payroll-run">Running a payroll</a></li>
+        <li><a href="#payroll-approve">Approving and releasing</a></li>
+        <li><a href="#payroll-late">Late changes, loans and adjustments</a></li>
+        <li><a href="#payroll-year">13th month and year-end</a></li>
+        <li><a href="#payroll-reports">Reports and the parallel run</a></li>
+      </ul>
+    </li>
+    <li><a href="#admins">Superusers and administrators</a></li>
+  </ul>
+  <h2>Reference</h2>
+  <ul>
+    <li><a href="#rules">Attendance rules</a></li>
+    <li><a href="#badges">Badges and flags</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+    <li><a href="#privacy">Privacy</a></li>
+  </ul>
+  <h2>Technical manual</h2>
+  <ul>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#data-model">Data model</a></li>
+    <li><a href="#authority">Authority model</a></li>
+    <li><a href="#qr-tokens">QR tokens</a></li>
+    <li><a href="#scan-flow">Scan and confirm</a></li>
+    <li><a href="#integrity">Integrity and security</a></li>
+    <li><a href="#api">API reference</a></li>
+    <li><a href="#settings-ref">Settings</a></li>
+    <li><a href="#dev-setup">Local development</a></li>
+    <li><a href="#testing">Testing</a></li>
+    <li><a href="#deployment">Deployment and operations</a></li>
+  </ul>
+  <h2>Appendix</h2>
+  <ul>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#limitations">Known limitations</a></li>
+  </ul>
+  <div class="toc-tools">
+    <button type="button" id="theme-btn">Toggle theme</button>
+    <button type="button" onclick="window.print()">Print / PDF</button>
+  </div>
+</nav>
+
+<main id="main">
+<div class="content">
+
+<details class="mobile-toc">
+  <summary>Contents</summary>
+  <ul>
+    <li><a href="#overview">Overview</a> · <a href="#quick-start">Quick start</a> · <a href="#concepts">Key ideas</a></li>
+    <li><a href="#employees">Employees</a> · <a href="#leads">Leads</a> · <a href="#temp-verifiers">Temporary verifiers</a> · <a href="#managers">Managers</a> · <a href="#payroll">Payroll</a> · <a href="#admins">Superusers &amp; admins</a></li>
+    <li><a href="#rules">Rules</a> · <a href="#badges">Badges</a> · <a href="#troubleshooting">Troubleshooting</a> · <a href="#privacy">Privacy</a></li>
+    <li><a href="#architecture">Architecture</a> · <a href="#data-model">Data model</a> · <a href="#api">API</a> · <a href="#settings-ref">Settings</a> · <a href="#dev-setup">Development</a> · <a href="#testing">Testing</a> · <a href="#deployment">Deployment</a></li>
+    <li><a href="#glossary">Glossary</a> · <a href="#limitations">Limitations</a></li>
+  </ul>
+</details>
+
+<header class="hero">
+  <h1>Arnic DTR Manual</h1>
+  <p>Arnic DTR is an online Daily Time Record. Attendance is verified on site: a Lead on Duty shows a QR code on their phone, and employees scan it with their own phones to clock in or out. Every record uses the server's time, names who verified it, and can never be edited, only corrected by adding new records.</p>
+  <div class="meta">
+    <span class="chip">Version 2.0 (with payroll)</span>
+    <span class="chip">Updated 4 November 2026</span>
+    <span class="chip">User guide · Admin guide · Technical manual</span>
+  </div>
+</header>
+
+<!-- ================================================================== -->
+<section class="part" id="overview" aria-labelledby="overview-h">
+  <div class="part-label">Start here</div>
+  <h2 id="overview-h">Overview</h2>
+  <p class="lede">There is no fixed kiosk. The verifier's phone is the kiosk, and the code it shows changes every 30 seconds, so a photo of it is useless almost immediately.</p>
+  <div class="grid">
+    <div class="card"><h4>Mobile app</h4><p>For employees and verifiers. Clock in and out, see your status and history, request corrections, and show a QR code when you're verifying.</p></div>
+    <div class="card"><h4>Back office</h4><p>For managers and administrators. Review flags and corrections, schedule duty, manage temporary verifiers, users, workplaces and settings.</p></div>
+    <div class="card"><h4>Built-in safeguards</h4><p>Server time only, append-only records, two-factor sign-in for privileged roles, location and device signals flagged for review, and a full audit log.</p></div>
+  </div>
+  <p>This manual has four parts:</p>
+  <ul>
+    <li><strong>User guide:</strong> step-by-step help for each role.</li>
+    <li><strong>Reference:</strong> the rules, the meaning of every badge and flag, error messages, and privacy.</li>
+    <li><strong>Technical manual:</strong> for developers and IT: architecture, data, API, testing and deployment.</li>
+    <li><strong>Appendix:</strong> glossary and known limitations.</li>
+  </ul>
+  <h4>Interactive diagrams</h4>
+  <ul class="diagram-index">
+    <li><a href="#diag-authority">Who can verify?</a> Try a verifier and see exactly why a scan is accepted or refused.</li>
+    <li><a href="#diag-state">Clock-in/out simulator</a> Scan, wait and see duplicates, quick reversals and long-shift flags.</li>
+    <li><a href="#diag-temp">Temporary authority lifecycle</a> From request to expiry or revocation.</li>
+    <li><a href="#diag-arch">Architecture map</a> Click a component to see what it does and where the code lives.</li>
+    <li><a href="#diag-qr">QR code timeline</a> Drag the sliders to see when a code is accepted.</li>
+    <li><a href="#diag-seq">Scan sequence</a> Step through one clock-in from scan to roster.</li>
+  </ul>
+</section>
+
+<section class="part" id="quick-start" aria-labelledby="qs-h">
+  <div class="part-label">Start here</div>
+  <h2 id="qs-h">Quick start by role</h2>
+  <div class="grid">
+    <div class="card"><h4>Employee</h4><p>Sign in with your employee number. To clock in or out, open your phone camera, point it at the verifier's QR code, tap the link, then tap <strong>Confirm</strong>.</p><a class="go" href="#employees">Employee guide →</a></div>
+    <div class="card"><h4>Lead on Duty</h4><p>Set up two-factor sign-in once. During your duty, open <strong>Verify</strong>, tap <strong>Start</strong>, and hold up your phone. Watch the list of scans below the code.</p><a class="go" href="#leads">Lead guide →</a></div>
+    <div class="card"><h4>Manager</h4><p>Open the back office from the icon at the top right (or <strong>Profile → Open back office</strong>). Work through Flags and Corrections; schedule duty.</p><a class="go" href="#managers">Manager guide →</a></div>
+    <div class="card"><h4>Administrator</h4><p>Create workplaces and users, adjust settings, and publish the privacy notice after your Data Protection Officer has reviewed it.</p><a class="go" href="#admins">Admin guide →</a></div>
+    <div class="card"><h4>Developer / IT</h4><p>Next.js 16, PostgreSQL, Drizzle, Better Auth. Start with <code>npm run db:migrate</code> and <code>npm run dev</code>.</p><a class="go" href="#architecture">Technical manual →</a></div>
+  </div>
+</section>
+
+<section class="part" id="concepts" aria-labelledby="concepts-h">
+  <div class="part-label">Start here</div>
+  <h2 id="concepts-h">Key ideas</h2>
+  <h4>Verifiers and authority</h4>
+  <p>Only a <strong>verifier</strong> can show an attendance QR code. Someone is a verifier for one of three reasons, called their <em>authority</em>:</p>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Authority</th><th>Who</th><th>When it applies</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge b-ok">Lead on Duty</span></td><td>A lead-eligible employee with a duty assignment</td><td>From 15 minutes before their duty starts until it ends</td></tr>
+      <tr><td><span class="badge b-temp">Temporary verifier</span></td><td>An employee approved to cover when the lead is unavailable</td><td>For the approved time (30 minutes by default), until it expires or is revoked</td></tr>
+      <tr><td><span class="badge b-corr">Manager</span></td><td>A manager at their own workplaces</td><td>Up to 12 hours per session</td></tr>
+    </tbody>
+  </table></div>
+  <p>Authority is checked again every time a code is shown, scanned and confirmed. If it ends, the code stops working immediately.</p>
+
+  <figure class="diagram" id="diag-authority">
+    <figcaption id="diag-authority-cap">Interactive: who can verify?</figcaption>
+    <p class="diag-hint">Choose a verifier and a situation. The path through the checks lights up, ending in acceptance or the exact refusal.</p>
+    <div class="diag-form">
+      <label>Verifier
+        <select id="av-who">
+          <option value="lead">Lead with a duty assignment</option>
+          <option value="temp">Temporary verifier</option>
+          <option value="mgr">Manager of this workplace</option>
+          <option value="mgr-other">Manager of another workplace</option>
+          <option value="lead-off">Lead-eligible, no duty today</option>
+          <option value="emp">Ordinary employee</option>
+        </select>
+      </label>
+      <label>Situation
+        <select id="av-when"></select>
+      </label>
+      <label>Who scans the code
+        <select id="av-scanner">
+          <option value="other">Another employee</option>
+          <option value="self">The verifier themself</option>
+          <option value="lead">A Lead on Duty</option>
+        </select>
+      </label>
+    </div>
+    <div class="diag-canvas"><svg viewBox="0 0 700 420" role="img" aria-labelledby="diag-authority-cap"><g class="d-box" data-id="d1" aria-label="Has verifier authority here?, start a session"><rect x="30" y="20" width="340" height="54" rx="10"/><text x="200.0" y="44.0" text-anchor="middle" class="t">Has verifier authority here?</text><text x="200.0" y="60.0" text-anchor="middle" class="sub">start a session</text></g><g class="d-box" data-id="d1x" aria-label="Can&#x27;t start a session"><rect x="440" y="24" width="230" height="46" rx="10"/><text x="555.0" y="43.0" text-anchor="middle" class="t">Can&#x27;t start a session</text><text x="555.0" y="60.0" text-anchor="middle" class="sub"></text></g><path class="d-edge" data-from="d1" data-to="d1x" d="M370 47 L440 47" data-k="d1-no"/><text x="405" y="40" text-anchor="middle" class="lbl">no</text><path class="d-edge" data-from="d1" data-to="next" d="M200 74 L200 104" data-k="d1-yes"/><text x="212" y="90" class="lbl">yes</text><g class="d-box" data-id="d2" aria-label="Authority still valid at scan time?, re-checked on every scan"><rect x="30" y="104" width="340" height="54" rx="10"/><text x="200.0" y="128.0" text-anchor="middle" class="t">Authority still valid at scan time?</text><text x="200.0" y="144.0" text-anchor="middle" class="sub">re-checked on every scan</text></g><g class="d-box" data-id="d2x" aria-label="Scan refused"><rect x="440" y="108" width="230" height="46" rx="10"/><text x="555.0" y="127.0" text-anchor="middle" class="t">Scan refused</text><text x="555.0" y="144.0" text-anchor="middle" class="sub"></text></g><path class="d-edge" data-from="d2" data-to="d2x" d="M370 131 L440 131" data-k="d2-no"/><text x="405" y="124" text-anchor="middle" class="lbl">no</text><path class="d-edge" data-from="d2" data-to="next" d="M200 158 L200 188" data-k="d2-yes"/><text x="212" y="174" class="lbl">yes</text><g class="d-box" data-id="d3" aria-label="Scanner is someone else?, nobody verifies themselves"><rect x="30" y="188" width="340" height="54" rx="10"/><text x="200.0" y="212.0" text-anchor="middle" class="t">Scanner is someone else?</text><text x="200.0" y="228.0" text-anchor="middle" class="sub">nobody verifies themselves</text></g><g class="d-box" data-id="d3x" aria-label="Scan refused"><rect x="440" y="192" width="230" height="46" rx="10"/><text x="555.0" y="211.0" text-anchor="middle" class="t">Scan refused</text><text x="555.0" y="228.0" text-anchor="middle" class="sub"></text></g><path class="d-edge" data-from="d3" data-to="d3x" d="M370 215 L440 215" data-k="d3-no"/><text x="405" y="208" text-anchor="middle" class="lbl">no</text><path class="d-edge" data-from="d3" data-to="next" d="M200 242 L200 272" data-k="d3-yes"/><text x="212" y="258" class="lbl">yes</text><g class="d-box" data-id="d4" aria-label="Not a temporary verifier scanning a Lead?, leads need a lead or manager"><rect x="30" y="272" width="340" height="54" rx="10"/><text x="200.0" y="296.0" text-anchor="middle" class="t">Not a temporary verifier scanning a Lead?</text><text x="200.0" y="312.0" text-anchor="middle" class="sub">leads need a lead or manager</text></g><g class="d-box" data-id="d4x" aria-label="Scan refused"><rect x="440" y="276" width="230" height="46" rx="10"/><text x="555.0" y="295.0" text-anchor="middle" class="t">Scan refused</text><text x="555.0" y="312.0" text-anchor="middle" class="sub"></text></g><path class="d-edge" data-from="d4" data-to="d4x" d="M370 299 L440 299" data-k="d4-no"/><text x="405" y="292" text-anchor="middle" class="lbl">no</text><path class="d-edge" data-from="d4" data-to="next" d="M200 326 L200 352" data-k="d4-yes"/><text x="212" y="342" class="lbl">yes</text><g class="d-box" data-id="ok" aria-label="Accepted → confirm screen, nonce issued, 90 s to confirm"><rect x="30" y="352" width="340" height="50" rx="10"/><text x="200.0" y="374.0" text-anchor="middle" class="t">Accepted → confirm screen</text><text x="200.0" y="390.0" text-anchor="middle" class="sub">nonce issued, 90 s to confirm</text></g></svg></div>
+    <div class="diag-panel" id="av-panel" aria-live="polite"><p>Choose options above.</p></div>
+  </figure>
+  <h4>Nobody verifies themselves</h4>
+  <p>You can never scan your own code. A Lead on Duty must be verified by another lead or a manager, not by a temporary verifier.</p>
+  <h4>Records are never edited</h4>
+  <p>Attendance records and the audit log are append-only, enforced by the database itself. A mistake is fixed by a manager-approved correction, which <em>adds</em> new records and marks the old one as voided. The original always stays visible.</p>
+  <h4>Signals flag; they don't block</h4>
+  <p>Location outside the workplace area, no GPS, a phone used by two people, or an unusually long shift never stop you from recording attendance. They create a <em>flag</em> for a manager to review.</p>
+</section>
+
+<!-- ================================================================== -->
+<section class="part" id="employees" aria-labelledby="emp-h">
+  <div class="part-label">User guide</div>
+  <h2 id="emp-h">Employees</h2>
+  <p class="lede">Everything you need to record your attendance, check it, and fix mistakes.</p>
+
+  <h3 id="sign-in">Signing in</h3>
+  <ol class="steps">
+    <li>Open the DTR address your workplace gave you. Sign in with your <strong>employee number</strong> and password.</li>
+    <li>The first time, you'll see the <strong>privacy notice</strong>. Read it and tap <strong>I have read this notice</strong>. You'll see it again only when a new version is published.</li>
+  </ol>
+  <div class="callout warn"><strong>Locked out?</strong>After 5 wrong passwords, sign-in is paused for 15 minutes. If you've forgotten your password, ask your administrator.</div>
+
+  <h3 id="clock-in-out">Clocking in and out</h3>
+  <ol class="steps">
+    <li>Find the verifier (usually the Lead on Duty). They show a QR code on their phone.</li>
+    <li>Open your phone's <strong>camera app</strong> and point it at the code. Tap the link that appears. The DTR opens, already signed in. If you were signed out, sign in and you'll go straight back to the scan.</li>
+    <li>Check the screen: it shows the verifier's name and photo, their badge (for example <span class="badge b-ok">Lead on Duty</span>), your workplace, and what you're about to do: <strong>Clock in</strong> or <strong>Clock out</strong>.</li>
+    <li>If your phone asks for your location, allow it. It's used only for this one action. If you don't allow it, you can still continue.</li>
+    <li>Tap <strong>Confirm clock-in</strong> (or <strong>Confirm clock-out</strong>). You have about 90 seconds before the confirmation expires.</li>
+    <li>You'll see a large tick, the <strong>official server time</strong>, who verified you, and a reference number. Tap <strong>Done</strong>.</li>
+  </ol>
+  <div class="callout note"><strong>Why the time might differ from your phone</strong>The official time is the server's clock at the moment you confirm. Your phone's clock is never used.</div>
+  <div class="callout tip"><strong>Scanned twice by accident?</strong>If you repeat the same action within 2 minutes, nothing new is recorded; you'll just see your existing record. If you try the <em>opposite</em> action within 2 minutes (for example clocking out one minute after clocking in), you'll be asked to confirm that you really mean it.</div>
+
+  <h3 id="home-screen">Your home screen</h3>
+  <ul>
+    <li><strong>Status card:</strong> <em>Clocked in</em> (with a green dot) or <em>Not clocked in</em>, since when, and who verified it.</li>
+    <li><strong>Long shift warning:</strong> if you've been clocked in for more than 16 hours, you'll see a prompt to request a correction. Nothing is changed automatically.</li>
+    <li><strong>No verifier is active:</strong> appears only when you're clocked in and nobody is verifying at your workplace (see below).</li>
+    <li><strong>This week:</strong> your recent clock-ins and clock-outs. Tap <strong>Full history</strong> for more.</li>
+  </ul>
+  <p>The bottom menu has <strong>Home</strong>, <strong>Scan help</strong>, <strong>History</strong>, <strong>Profile</strong>, and <strong>Verify</strong> if you can verify others.</p>
+
+  <h3 id="exception-out">When no verifier is available</h3>
+  <p>If you need to clock out and nobody is verifying at your workplace (for example the lead left early):</p>
+  <ol class="steps">
+    <li>On the home screen, tap <strong>Clock out without a verifier</strong>. This only appears when no verification session is active at your workplace.</li>
+    <li>Choose a common reason or type your own, then tap <strong>Continue</strong>.</li>
+    <li>Confirm. Your clock-out is recorded at the server time and marked <span class="badge b-warn">Unverified</span>. A manager will review it.</li>
+  </ol>
+  <p>If someone is verifying, the app will ask you to scan their code instead.</p>
+  <p>Alternatively, if you're eligible, you can <a href="#temp-verifiers">ask to become a temporary verifier</a> so your colleagues can scan your code.</p>
+
+  <h3 id="history">History</h3>
+  <p>Open <strong>History</strong> to see the last 31 days, grouped by day (tap <strong>Show the last 90 days</strong> for more). Each entry shows the time, a badge (<span class="badge b-ok">Verified</span>, <span class="badge b-warn">Unverified</span>, <span class="badge b-corr">Corrected</span>, or <span class="badge b-neutral">Voided</span>), who verified it, and any flags under review. Your correction requests and their outcomes appear at the top.</p>
+
+  <h3 id="corrections">Requesting a correction</h3>
+  <ol class="steps">
+    <li>In History, tap <strong>Correct</strong> next to the entry, or tap <strong>Request a correction</strong> at the top.</li>
+    <li>Choose what needs fixing: <strong>Add a missing clock-in or clock-out</strong>, <strong>Change the time of an entry</strong>, or <strong>Remove an entry</strong>.</li>
+    <li>Pick the entry and enter the correct time (shown in your workplace's timezone).</li>
+    <li>Explain the reason, for example "Phone battery died at 5 pm; left at 5:05". Tap <strong>Send request</strong>.</li>
+  </ol>
+  <p>A manager approves or rejects it with a reason you can read in History. Approved changes are added alongside the original, which stays in your history marked as voided.</p>
+
+  <h3 id="profile">Profile and your data</h3>
+  <ul>
+    <li><strong>Appearance:</strong> match your device, or choose light or dark.</li>
+    <li><strong>Download my data:</strong> a file with your attendance records, flags, corrections, devices, and any location evidence not yet deleted.</li>
+    <li><strong>Privacy notice:</strong> read the current notice at any time.</li>
+    <li><strong>Two-factor sign-in:</strong> required for leads, managers and administrators; optional for others.</li>
+    <li><strong>Sign out.</strong></li>
+  </ul>
+
+  <h3 id="timesheet">Your timesheet</h3>
+  <p><strong>Profile → My timesheet</strong>, or the <em>This pay period</em> card on the home screen. Each day shows your schedule, your scans, and what counts: worked time, <em>Late</em>, <em>Undertime</em>, <em>Overtime</em>, <em>Night</em>, <em>Absent</em>, <em>Holiday</em> and <em>Leave</em>. Figures are provisional until payroll is released.</p>
+  <ul>
+    <li><strong>Open shift</strong> means a clock-in has no clock-out. Tap <strong>Request a correction</strong> on that day before the cutoff, or it holds up payroll.</li>
+    <li><strong>Unpaid extra time</strong> is time outside your schedule with no approved overtime. Tap <strong>Request overtime</strong> if it was asked of you.</li>
+    <li>Use <strong>Previous</strong> and <strong>Next</strong> to see other pay periods.</li>
+  </ul>
+
+  <h3 id="my-schedule">Your schedule and leave</h3>
+  <p><strong>Profile → My schedule and leave</strong> shows the next two weeks: work days with times and break, rest days, holidays, leave, and days changed just for you. Below it are your leave balances for the year. Leave is recorded by your manager or HR.</p>
+
+  <h3 id="overtime-request">Asking for overtime</h3>
+  <ol class="steps">
+    <li><strong>Profile → Overtime requests</strong>.</li>
+    <li>Choose the date and the time range (an end time earlier than the start means it ends the next day) and say what the work is for.</li>
+    <li><strong>Send request</strong>. Your manager approves or rejects it with a reason. You can <strong>Withdraw</strong> while it's waiting.</li>
+  </ol>
+  <p>Only time you actually work inside an approved request is paid as overtime or rest-day work. Ask before working extra whenever you can.</p>
+
+  <h3 id="payslips">Your payslips</h3>
+  <p><strong>Profile → My payslips</strong> lists your payslips once payroll has released them. Each shows the period and pay date, your attendance summary, every earning and deduction, net pay, the employer's share of contributions, your year-to-date totals and a day-by-day breakdown. Tap <strong>Print or save as PDF</strong> to keep a copy.</p>
+  <p>Contributions marked <em>½ month</em> are half of the estimate for the month; the month's second payslip settles the balance on your actual pay, so it can be a little more or less.</p>
+  <a class="back-top" href="#main">Back to top ↑</a>
+</section>
+
+<section class="part" id="leads" aria-labelledby="leads-h">
+  <div class="part-label">User guide</div>
+  <h2 id="leads-h">Leads on Duty</h2>
+  <p class="lede">You verify that people recording attendance are actually present.</p>
+
+  <h3>First sign-in: two-factor setup</h3>
+  <ol class="steps">
+    <li>Sign in. You'll be taken to <strong>Set up two-factor sign-in</strong>.</li>
+    <li>Confirm your password, then scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator or similar), or type the key shown.</li>
+    <li>Enter the 6-digit code from the app and tap <strong>Turn on two-factor sign-in</strong>.</li>
+    <li><strong>Save the backup codes</strong> somewhere safe. Each works once if you lose your phone.</li>
+  </ol>
+  <p>From then on, after your password you'll enter the current 6-digit code.</p>
+
+  <h3>Starting a verification session</h3>
+  <ol class="steps">
+    <li>Open <strong>Verify</strong>. You'll see your workplace and how long your duty lasts. You can start up to <strong>15 minutes before</strong> your duty.</li>
+    <li>Tap <strong>Start</strong>. Allow location if asked; it's checked once to confirm you're on site. If you're outside the workplace area the session still starts, but it's flagged.</li>
+    <li>Hold your phone up. The screen shows:
+      <ul>
+        <li>the QR code (always black on white, even in dark mode)</li>
+        <li>a countdown ring: a new code appears every 30 seconds</li>
+        <li>the server time</li>
+        <li>a banner with your authority and when it ends. It turns amber in the last 5 minutes.</li>
+      </ul>
+    </li>
+  </ol>
+  <div class="callout tip"><strong>Keep the screen on</strong>The app asks your phone to stay awake. If it can't, you'll see a reminder to keep the screen on.</div>
+
+  <h3>Watching who scans</h3>
+  <p>Below the code are two tabs that update every 5 seconds:</p>
+  <ul>
+    <li><strong>Verified:</strong> each person, IN or OUT, the time, whether they were inside the workplace area, and any flags. You never see anyone's exact location.</li>
+    <li><strong>Attention:</strong> rejected scans (for example an expired code, or someone trying to scan their own code) and flagged entries.</li>
+  </ul>
+  <p>If something looks wrong, such as someone who isn't actually there, tap the <strong>flag icon</strong> next to their name, describe the concern, and tap <strong>Flag for review</strong>. The record isn't changed; a manager reviews it.</p>
+
+  <h3>Approving a temporary verifier</h3>
+  <p>When an employee asks to verify temporarily, their request appears on your Verify screen under <strong>Temporary verifiers</strong>.</p>
+  <ul>
+    <li><strong>Approve</strong> gives them 30 minutes of authority, starting now.</li>
+    <li><strong>Reject</strong> requires a reason, which they will see.</li>
+    <li>For active temporary verifiers, <strong>Scans</strong> shows what they've verified (and lets you flag it), and <strong>Revoke</strong> stops their code immediately (a reason is required).</li>
+  </ul>
+  <p>You remain primarily accountable for attendance at your workplace.</p>
+
+  <h3>Your own attendance</h3>
+  <p>You can't verify yourself. Ask another Lead on Duty or a manager to show their code. If you're the first to arrive and no other lead or manager is verifying, use <strong>Exception clock-in</strong> (on Home or Verify). It's recorded as unverified and reviewed by a manager.</p>
+
+  <h3>Ending the session</h3>
+  <p>Tap <strong>End session</strong> and confirm. Your code stops working immediately. Sessions also stop automatically when your duty ends.</p>
+  <a class="back-top" href="#main">Back to top ↑</a>
+</section>
+
+<section class="part" id="temp-verifiers" aria-labelledby="tv-h">
+  <div class="part-label">User guide</div>
+  <h2 id="tv-h">Temporary verifiers</h2>
+  <p class="lede">When the Lead on Duty is unavailable, an eligible employee can verify colleagues for a short time.</p>
+
+  <figure class="diagram" id="diag-temp">
+    <figcaption id="diag-temp-cap">Interactive: temporary authority lifecycle</figcaption>
+    <p class="diag-hint">Click or tab to a stage to see who can move it on and what is recorded.</p>
+    <div class="diag-canvas"><svg viewBox="0 0 720 270" role="group" aria-labelledby="diag-temp-cap"><g class="d-node" data-id="grant" aria-label="Manager grants, directly, with a reason"><rect x="20" y="20" width="160" height="50" rx="10"/><text x="100.0" y="42.0" text-anchor="middle" class="t">Manager grants</text><text x="100.0" y="58.0" text-anchor="middle" class="sub">directly, with a reason</text></g><g class="d-node" data-id="req" aria-label="Requested, pending approval"><rect x="20" y="120" width="160" height="50" rx="10"/><text x="100.0" y="142.0" text-anchor="middle" class="t">Requested</text><text x="100.0" y="158.0" text-anchor="middle" class="sub">pending approval</text></g><g class="d-node" data-id="cancelled" aria-label="Cancelled, by the requester"><rect x="20" y="210" width="160" height="44" rx="10"/><text x="100.0" y="229.0" text-anchor="middle" class="t">Cancelled</text><text x="100.0" y="245.0" text-anchor="middle" class="sub">by the requester</text></g><g class="d-node" data-id="active" aria-label="Active, approved, 30 min default"><rect x="290" y="70" width="170" height="60" rx="10"/><text x="375.0" y="97.0" text-anchor="middle" class="t">Active</text><text x="375.0" y="113.0" text-anchor="middle" class="sub">approved, 30 min default</text></g><g class="d-node" data-id="rejected" aria-label="Rejected, reason required"><rect x="290" y="200" width="170" height="50" rx="10"/><text x="375.0" y="222.0" text-anchor="middle" class="t">Rejected</text><text x="375.0" y="238.0" text-anchor="middle" class="sub">reason required</text></g><g class="d-node" data-id="expired" aria-label="Expired, automatically"><rect x="560" y="20" width="150" height="50" rx="10"/><text x="635.0" y="42.0" text-anchor="middle" class="t">Expired</text><text x="635.0" y="58.0" text-anchor="middle" class="sub">automatically</text></g><g class="d-node" data-id="revoked" aria-label="Revoked, reason required"><rect x="560" y="110" width="150" height="50" rx="10"/><text x="635.0" y="132.0" text-anchor="middle" class="t">Revoked</text><text x="635.0" y="148.0" text-anchor="middle" class="sub">reason required</text></g><path class="d-edge" data-from="grant" data-to="active" d="M180 45 L290 92" /><path class="d-edge" data-from="req" data-to="active" d="M180 140 L290 112" /><text x="232" y="146" class="lbl">approve</text><path class="d-edge" data-from="req" data-to="rejected" d="M180 158 L290 218" /><text x="230" y="204" class="lbl">reject</text><path class="d-edge" data-from="req" data-to="cancelled" d="M100 170 L100 210" /><path class="d-edge" data-from="active" data-to="expired" d="M460 88 L560 48" /><text x="505" y="58" text-anchor="middle" class="lbl">time ends</text><path class="d-edge" data-from="active" data-to="revoked" d="M460 112 L560 132" /><text x="508" y="140" text-anchor="middle" class="lbl">revoke</text></svg></div>
+    <div class="diag-panel" id="temp-panel" aria-live="polite"><p>Select a stage.</p></div>
+  </figure>
+  <ol class="steps">
+    <li>You must be <strong>clocked in</strong> at the workplace. On Home, tap <strong>Lead unavailable? Request to verify attendance temporarily</strong> (or open the request page).</li>
+    <li>Explain why, for example "Lead left at 4 pm; 6 people still need to clock out", and tap <strong>Request approval</strong>.</li>
+    <li>The Lead on Duty or a manager approves it. Then open <strong>Verify</strong> and tap <strong>Start</strong>. Your banner shows <span class="badge b-temp">Temporary verifier</span>, when it ends and who approved it.</li>
+    <li>When you're done, tap <strong>End session</strong>. Authority also expires automatically.</li>
+  </ol>
+  <div class="callout warn"><strong>What you can't do</strong>Verify your own attendance, verify a Lead on Duty, approve other requests, or decide flags and corrections. Everything you verify is recorded with your name and the approver's.</div>
+  <a class="back-top" href="#main">Back to top ↑</a>
+</section>
+
+<section class="part" id="managers" aria-labelledby="mgr-h">
+  <div class="part-label">User guide</div>
+  <h2 id="mgr-h">Managers</h2>
+  <p class="lede">You review what needs attention at the workplaces assigned to you. Two-factor sign-in is required.</p>
+  <p>Open the back office with the dashboard icon at the top right of the mobile app, or <strong>Profile → Open back office</strong>. On a phone, the menu is behind the ☰ button.</p>
+
+  <h3>Overview</h3>
+  <p>Four tiles: open flags, pending corrections, long open shifts, and temporary verifiers (with waiting requests). Red tiles need attention.</p>
+
+  <h3>Flags</h3>
+  <ol class="steps">
+    <li>Filter by status (<em>Open</em> by default) and type. Tick <strong>Include informational</strong> to also see record-only flags.</li>
+    <li>Click a row or its <strong>Open details</strong> button. You'll see the attendance, how it was verified, the location status and any notes.</li>
+    <li>To see exact coordinates, IP and device, tap <strong>Show</strong> under Evidence. <em>This is recorded in the audit log.</em></li>
+    <li>Choose a decision, give a reason, and tap <strong>Record decision</strong>:
+      <ul>
+        <li>For ordinary flags: <strong>Uphold concern</strong> or <strong>Dismiss</strong>.</li>
+        <li>For exception clock-ins/outs: <strong>Accept as recorded</strong>, or <strong>Reject and correct</strong>, optionally entering the correct time. The original is voided and a corrected record added.</li>
+      </ul>
+    </li>
+  </ol>
+  <p>You can't decide flags about your own attendance or flags you raised; another manager must.</p>
+
+  <h3>Corrections</h3>
+  <p>Open a request to see the change (old time → new time), the employee's reason, then <strong>Approve</strong> or <strong>Reject</strong> with a reason. Approval is refused if it would leave clock-ins and clock-outs out of order. You can't decide your own requests. Same-team approvals are allowed.</p>
+
+  <h3>Long shifts</h3>
+  <p>Employees clocked in for more than 16 hours. Nothing is closed automatically; employees are prompted to request a correction.</p>
+
+  <h3>Duty schedule</h3>
+  <ul>
+    <li><strong>New assignment:</strong> pick the workplace, lead, start and end (in the workplace timezone). Leads can start 15 minutes early and are stopped when duty ends.</li>
+    <li><strong>Exception assignment:</strong> for cover outside the normal schedule. A reason is required, you can't create one for yourself, and attendance under it is flagged for review.</li>
+    <li><strong>Cancel</strong> (with reason) ends that authority immediately, including a running session.</li>
+  </ul>
+
+  <h3>Temporary authority</h3>
+  <ul>
+    <li>Approve waiting requests and choose a duration (up to 4 hours).</li>
+    <li><strong>Grant authority</strong> directly to an on-site employee, with a reason.</li>
+    <li><strong>Revoke</strong> active authority at any time.</li>
+  </ul>
+
+  <h3>Temporary verifier report</h3>
+  <p>Every clock-in and clock-out verified under temporary authority, with the verifier, approver, original lead and authority window. Choose today, 7, 30 or 90 days.</p>
+
+  <h3>Work schedules</h3>
+  <p>Payroll follows schedules, so everyone paid needs one. <strong>Work schedules</strong> has two tabs:</p>
+  <ul>
+    <li><strong>Schedule templates:</strong> weekly hours per day, with break minutes and an optional fixed break time. Templates can't be edited once saved (so past timesheets never change): <strong>Copy</strong> one, adjust it, assign the copy, then <strong>Retire</strong> the old one.</li>
+    <li><strong>People:</strong> <strong>Assign</strong> a schedule from a date, or <strong>Change a day</strong> for one date (a different shift, or swapping a rest day). Every change needs a reason. You can't change your own schedule.</li>
+  </ul>
+
+  <h3>Holidays</h3>
+  <p>Add holidays as they're proclaimed: <em>regular</em>, <em>special non-working</em> or <em>special working</em>. National holidays are added by payroll; you can add local holidays for your workplaces. Cancelling a holiday after its period is paid is corrected automatically in the next payroll.</p>
+
+  <h3>Overtime</h3>
+  <p>Approve or reject waiting requests with a reason. You can also <strong>File for an employee</strong> when you ask someone to stay; it still needs a decision. Nobody decides their own request. Requests still waiting at the cutoff hold up payroll.</p>
+
+  <h3>Leave</h3>
+  <p><strong>Record leave</strong> one day at a time (full or half day). If it's more than the remaining balance you'll be asked to confirm. <strong>Set credits</strong> gives the year's days per type; service incentive leave fills in automatically from the hire date. <strong>Balances (CSV)</strong> downloads the year's balances for your workplaces.</p>
+
+  <h3>Timesheets</h3>
+  <p>Each employee's totals for a pay period, with a <em>Needs attention</em> column for open shifts, waiting overtime and missing schedules. Click a row for the day-by-day timesheet. Clear these before payroll's cutoff.</p>
+
+  <h3>Verifying yourself</h3>
+  <p>Managers can show a QR code at their workplaces at any time from <strong>Verify</strong> in the mobile app (up to 12 hours per session).</p>
+  <a class="back-top" href="#main">Back to top ↑</a>
+</section>
+
+<section class="part" id="payroll" aria-labelledby="pay-h">
+  <div class="part-label">User guide</div>
+  <h2 id="pay-h">Payroll</h2>
+  <p class="lede">Payroll is worked out from verified attendance, schedules, approved overtime, leave and holidays. Nobody types hours. One person prepares each payroll and a different person approves and releases it; released payslips can never be changed.</p>
+  <p>Permissions: <strong>Manage pay records</strong> and <strong>Prepare payroll</strong> (the <em>Payroll officer</em> preset), <strong>Approve payroll</strong>, and <strong>Configure payroll</strong> for settings, tables and the pay schedule. Two-factor sign-in is required. Nobody can change their own pay record, rate, loans or adjustments.</p>
+
+  <h3 id="payroll-setup">Setting up</h3>
+  <ol class="steps">
+    <li><strong>Payroll settings:</strong> have the accountant check the premium pay rules and the SSS, PhilHealth, Pag-IBIG and tax tables. They start as reference values marked <em>To verify</em>. For anything that differs, add a <strong>New version</strong> from a date with its source (for example the circular number). Versions are never edited.</li>
+    <li><strong>Pay schedule:</strong> check which days each payroll covers and when it's paid (by default the 1st–15th paid on the 15th and the 16th–end paid on the last day; weekend and holiday pay dates move to the working day before). <strong>Change schedule</strong> shows any gaps or overlaps and the one-time transition period before you save. <strong>Move pay date</strong> changes a single period, for example before Christmas.</li>
+    <li><strong>Pay records → Import from old system:</strong> upload the employee CSV. The preview shows each row: ready, no matching account, can't import, or numbers to fix. Import with the go-live date; then correct the listed numbers on each record.</li>
+    <li><strong>Pay records:</strong> open anyone to check their profile, government numbers (masked; <strong>Reveal</strong> shows one for 30 seconds and is logged) and daily rate. A raise is <strong>Add rate</strong> from a date.</li>
+    <li><strong>Totals before go-live:</strong> enter what the old system paid each person this year before go-live. From then on, year-to-date figures add up by themselves.</li>
+  </ol>
+
+  <h3 id="payroll-run">Running a payroll (preparer)</h3>
+  <ol class="steps">
+    <li><strong>Payroll runs → Start payroll</strong> on the period.</li>
+    <li><strong>Compute payslips</strong>. You can compute before the period ends to preview, but not submit.</li>
+    <li>Resolve every <strong>blocking issue</strong> (each has a <strong>Fix</strong> link): missing schedules or rates, open shifts, waiting corrections or overtime, unreviewed exception clock-ins/outs, or the month's first payroll not yet released. Read the warnings too.</li>
+    <li>Open payslips to check them. <strong>Compute again</strong> after any fix.</li>
+    <li><strong>Submit for approval</strong>. The payslips are now frozen.</li>
+  </ol>
+
+  <h3 id="payroll-approve">Approving and releasing (approver)</h3>
+  <p>Open the submitted run. You can't approve a run you prepared or computed. <strong>Approve</strong> checks the inputs once more: if anything changed since submission, the run is returned to the preparer automatically. <strong>Return</strong> sends it back with your reason. After approval, <strong>Release payslips</strong> on or before the pay date: employees see them at once, loan balances go down, and the run is locked for good.</p>
+
+  <h3 id="payroll-late">Late changes, loans and adjustments</h3>
+  <ul>
+    <li><strong>Late changes:</strong> if attendance, a rate or a holiday changes for a period already paid, the next run lists the difference under <em>Late changes to released periods</em>. <strong>Accept</strong> (it's paid in that run; compute again) or <strong>Dismiss</strong>, with a reason.</li>
+    <li><strong>Loans and deductions</strong> (on the pay record): the total, the amount per payroll and the first pay date. Deducted until paid in full; <strong>Pause</strong>, <strong>Resume</strong> or <strong>Cancel</strong> with a reason.</li>
+    <li><strong>Adjustments and allowances</strong> (on the pay record): a one-off amount paid or deducted in one payroll, taxable or not.</li>
+  </ul>
+
+  <h3 id="payroll-year">13th month and year-end</h3>
+  <p><strong>Start 13th-month payroll</strong> (by December 24) pays one-twelfth of each person's basic pay for the year, including the totals before go-live; people who left get theirs pro rata. Release it <em>before</em> the year's last regular payroll: that payroll annualises the tax, including any 13th-month pay above ₱90,000, and withholds or refunds the difference. A separated employee's last payslip does the same.</p>
+
+  <h3 id="payroll-reports">Reports and the parallel run</h3>
+  <ul>
+    <li><strong>Payroll reports → Payroll register</strong>: every earning and deduction per employee, with totals; download as CSV.</li>
+    <li><strong>Contributions</strong> and <strong>Withholding tax</strong>: monthly figures from released payslips. On screen numbers are masked; the CSV has full numbers for the remittance forms and every download is logged.</li>
+    <li><strong>Parallel run:</strong> before switching, run at least two periods in both systems. On each run page, <strong>Compare with the old system</strong> takes the old system's payroll CSV and lists every employee whose gross, net, tax or contributions differ. Explain every difference before going live.</li>
+  </ul>
+  <a class="back-top" href="#main">Back to top ↑</a>
+</section>
+
+<section class="part" id="admins" aria-labelledby="adm-h">
+  <div class="part-label">User guide</div>
+  <h2 id="adm-h">Superusers and administrators</h2>
+  <p class="lede">What someone can do in the back office comes from the <strong>permissions</strong> they've been given. A <strong>superuser</strong> (for example the president) has every permission everywhere and decides who gets what.</p>
+
+  <h3>The superuser</h3>
+  <ul>
+    <li>Sees and does everything at every workplace: flags, corrections, evidence, duty, temporary authority, users, workplaces, settings and privacy notices.</li>
+    <li>Is the only person who can give or take away permissions, and appoint other superusers.</li>
+    <li>Still can't verify or approve their <em>own</em> attendance. Another person with "Decide corrections" handles your own corrections.</li>
+  </ul>
+  <div class="callout tip"><strong>Appoint a second superuser</strong>If the only superuser loses their phone or is away, nobody can change access. Make a trusted second person a superuser for continuity.</div>
+
+  <h3>Giving someone access</h3>
+  <ol class="steps">
+    <li>Open <strong>Users</strong>, click the person (or <strong>Open details</strong>), then the <strong>Access</strong> tab.</li>
+    <li>Click a preset or tick individual permissions:
+      <ul>
+        <li><strong>Manager preset:</strong> view, decide flags and corrections, view evidence, manage duty and temporary authority, verify attendance.</li>
+        <li><strong>Executive preset:</strong> view every oversight page, decide nothing.</li>
+        <li><strong>Administrator preset:</strong> manage users, workplaces, settings and privacy notices.</li>
+      </ul>
+    </li>
+    <li>Choose <strong>All workplaces</strong> or <strong>Only these workplaces</strong>. Administration permissions are always for all workplaces.</li>
+    <li>Give a reason and click <strong>Give selected permissions</strong>. They'll have to set up two-factor sign-in at their next sign-in.</li>
+  </ol>
+  <p>To take something away, click <strong>Revoke</strong> next to it and give a reason. It stops working on their very next action, and stays in the history. The <strong>Superuser</strong> switch at the top makes someone a superuser or removes it.</p>
+
+  <h3>Who has access</h3>
+  <p><strong>Users → Who has access</strong> lists everyone who can do more than record their own attendance, with each permission and where it applies. Review it regularly.</p>
+
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Permission</th><th>Allows</th></tr></thead>
+    <tbody>
+      <tr><td>View oversight pages</td><td>Flags, corrections, long shifts, duty schedule, temporary authority and the report, read-only</td></tr>
+      <tr><td>Decide flags</td><td>Raise flags and uphold or dismiss them</td></tr>
+      <tr><td>Decide corrections</td><td>Approve or reject correction requests</td></tr>
+      <tr><td>View evidence</td><td>Open exact location, IP and device details (every view is audited)</td></tr>
+      <tr><td>Manage duty schedule</td><td>Create and cancel duty assignments, including exceptions</td></tr>
+      <tr><td>Manage temporary authority</td><td>Approve, reject, grant and revoke temporary verifiers</td></tr>
+      <tr><td>Verify attendance</td><td>Start a verification session and show a QR code at any time</td></tr>
+      <tr><td>Manage users</td><td>Create, edit and deactivate accounts (not permissions)</td></tr>
+      <tr><td>Manage workplaces / settings / privacy notices</td><td>As named; always for all workplaces</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Users</h3>
+  <ul>
+    <li><strong>New user:</strong> employee number (3–32 letters, numbers, dots, dashes or underscores), full name, optional email, a temporary password (10+ characters), title, home workplace, and whether they <em>can be Lead on Duty</em> and <em>can be a temporary verifier</em>. The title is for display only; give access on the Access tab.</li>
+    <li>On the Profile tab you can upload a photo (JPEG, PNG or WebP, up to 200 KB) so verifiers can recognise them.</li>
+    <li><strong>Deactivate</strong> instead of deleting: they're signed out immediately and their history is kept. You can't deactivate yourself, and the last superuser can't be deactivated.</li>
+  </ul>
+
+  <h3>Workplaces</h3>
+  <p>Name, timezone, location and geofence radius (100 m by default). Stand at the workplace and use <strong>This device's location</strong> for the most accurate point. Being outside the radius never blocks attendance; it raises a flag.</p>
+
+  <h3>Settings</h3>
+  <p>Click the pencil next to a setting, enter the new value and a reason. Changes take effect for new actions immediately and never alter existing records. See <a href="#settings-ref">all settings</a>.</p>
+
+  <h3>Privacy notices</h3>
+  <p>Enter a version label (for example <code>2026-11</code>), edit, use <strong>Preview</strong>, then <strong>Publish</strong>. Every user must accept the new version before they next record attendance. Because executives and administrators can now be given evidence access, have your DPO review the wording before publishing.</p>
+  <a class="back-top" href="#main">Back to top ↑</a>
+</section>
+
+<!-- ================================================================== -->
+<section class="part" id="rules" aria-labelledby="rules-h">
+  <div class="part-label">Reference</div>
+  <h2 id="rules-h">Attendance rules</h2>
+
+  <figure class="diagram" id="diag-state">
+    <figcaption id="diag-state-cap">Interactive: clock-in/out simulator</figcaption>
+    <p class="diag-hint">Press the buttons to act as an employee. The simulated clock moves only when you choose to wait. The server's responses follow the real rules.</p>
+    <div class="diag-canvas"><svg viewBox="0 0 720 290" role="img" aria-labelledby="diag-state-cap"><g class="d-node" data-id="out" aria-label="Clocked out, no open shift"><rect x="60" y="100" width="180" height="64" rx="32"/><text x="150.0" y="129.0" text-anchor="middle" class="t">Clocked out</text><text x="150.0" y="145.0" text-anchor="middle" class="sub">no open shift</text></g><g class="d-node" data-id="in" aria-label="Clocked in, shift open"><rect x="470" y="100" width="180" height="64" rx="32"/><text x="560.0" y="129.0" text-anchor="middle" class="t">Clocked in</text><text x="560.0" y="145.0" text-anchor="middle" class="sub">shift open</text></g><g class="d-node" data-id="flag" aria-label="long_shift flag, for manager review"><rect x="470" y="228" width="180" height="46" rx="10"/><text x="560.0" y="248.0" text-anchor="middle" class="t">long_shift flag</text><text x="560.0" y="264.0" text-anchor="middle" class="sub">for manager review</text></g><path class="d-edge" data-from="out" data-to="in" d="M240 118 C 330 40, 380 40, 470 118" data-k="clock_in"/><text x="355" y="52" text-anchor="middle" class="lbl-strong">Clock in (scan)</text><path class="d-edge" data-from="in" data-to="out" d="M470 148 C 380 226, 330 226, 240 148" data-k="clock_out"/><text x="355" y="214" text-anchor="middle" class="lbl-strong">Clock out (scan or exception)</text><path class="d-edge" data-from="in" data-to="in" d="M610 100 C 640 30, 700 50, 650 118" data-k="dup_in"/><text x="655" y="30" text-anchor="middle" class="lbl">same action &lt; 2 min</text><path class="d-edge" data-from="out" data-to="out" d="M100 100 C 70 30, 10 50, 60 118" data-k="refused"/><text x="70" y="30" text-anchor="middle" class="lbl">invalid action → refused</text><path class="d-edge" data-from="in" data-to="flag" d="M560 164 L560 228" data-k="long" style="stroke-dasharray:5 4"/><text x="572" y="200" class="lbl">open &gt; 16 h</text></svg></div>
+    <div class="diag-controls" role="group" aria-label="Simulator actions">
+      <button type="button" class="primary" data-sim="clock_in">Scan: clock in</button>
+      <button type="button" class="primary" data-sim="clock_out">Scan: clock out</button>
+      <button type="button" data-sim="exception">Exception clock-out</button>
+      <button type="button" data-sim="wait1">Wait 1 min</button>
+      <button type="button" data-sim="wait5">Wait 5 min</button>
+      <button type="button" data-sim="wait17h">Wait 17 h</button>
+      <button type="button" data-sim="reset">Reset</button>
+      <span class="spacer"></span>
+      <span class="readout" id="sim-clock">Day 1, 08:00</span>
+    </div>
+    <div class="diag-panel" id="sim-panel" aria-live="polite"><p>You're clocked out. Try scanning to clock in, then scanning again straight away.</p></div>
+    <ol class="sim-log" id="sim-log" aria-label="Simulated records" tabindex="0"></ol>
+  </figure>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Rule</th><th>Default</th><th>Details</th></tr></thead>
+    <tbody>
+      <tr><td>QR code lifetime</td><td>30 s + 10 s</td><td>A new code every 30 seconds; the previous code still works for the first 10 seconds of the next window.</td></tr>
+      <tr><td>Confirmation window</td><td>90 s</td><td>Time between scanning and confirming. Each confirmation works once.</td></tr>
+      <tr><td>Official time</td><td>Server</td><td>Your phone's clock is never used.</td></tr>
+      <tr><td>Order</td><td>n/a</td><td>Clock-in only when clocked out; clock-out only when clocked in.</td></tr>
+      <tr><td>Duplicate cooldown</td><td>2 min</td><td>Same action again within 2 minutes returns the existing record.</td></tr>
+      <tr><td>Quick reversal</td><td>2 min</td><td>Opposite action within 2 minutes needs extra confirmation and is noted.</td></tr>
+      <tr><td>Duty grace</td><td>15 min</td><td>Leads can start verifying this long before duty.</td></tr>
+      <tr><td>Temporary authority</td><td>30 min (max 4 h)</td><td>Leads approve the default; managers may choose up to the maximum.</td></tr>
+      <tr><td>Manager session</td><td>12 h</td><td>Maximum length of one manager verification session.</td></tr>
+      <tr><td>Long shift</td><td>16 h</td><td>Open shifts beyond this are flagged, never closed automatically.</td></tr>
+      <tr><td>Geofence</td><td>100 m</td><td>Per workplace. Outside or no GPS is flagged, never blocked.</td></tr>
+      <tr><td>Exception clock-out</td><td>n/a</td><td>Only when no verification session is active at your shift's workplace.</td></tr>
+      <tr><td>Exception clock-in</td><td>n/a</td><td>Only for a Lead on Duty, when no other verifier is active there.</td></tr>
+      <tr><td>Scan limits</td><td>10/min per person, 60/min per network address</td><td>Protects against automated abuse.</td></tr>
+      <tr><td>Sign-in lockout</td><td>5 failures → 15 min</td><td>Per account.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="badges" aria-labelledby="badges-h">
+  <div class="part-label">Reference</div>
+  <h2 id="badges-h">Badges and flags</h2>
+  <p>Status is always shown with an icon and words, never colour alone.</p>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Badge</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge b-ok">Verified</span></td><td>Recorded by scanning a verifier's code.</td></tr>
+      <tr><td><span class="badge b-warn">Unverified</span></td><td>An exception record, waiting for or accepted after manager review.</td></tr>
+      <tr><td><span class="badge b-corr">Corrected</span></td><td>Added by a manager-approved correction.</td></tr>
+      <tr><td><span class="badge b-neutral">Voided</span></td><td>Replaced or removed by a correction. Still kept and shown.</td></tr>
+      <tr><td><span class="badge b-temp">Temporary verifier</span></td><td>Verified by an employee with temporary authority.</td></tr>
+      <tr><td><span class="badge b-ok">Lead on Duty</span> / <span class="badge b-corr">Manager</span></td><td>Who verified the record and under what authority.</td></tr>
+      <tr><td><span class="badge b-neutral">Inside</span> <span class="badge b-warn">Outside</span> <span class="badge b-neutral">No GPS</span></td><td>Location result for that action only.</td></tr>
+      <tr><td><span class="badge b-bad">Flagged</span></td><td>Under manager review.</td></tr>
+    </tbody>
+  </table></div>
+  <h4>Flag types</h4>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Flag</th><th>Raised when</th><th>Needs a decision?</th></tr></thead>
+    <tbody>
+      <tr><td>Outside geofence</td><td>Location was outside the workplace radius</td><td>Yes</td></tr>
+      <tr><td>No GPS</td><td>Location wasn't available or was refused</td><td>Yes</td></tr>
+      <tr><td>Shared device</td><td>The same phone recorded attendance for another account that day (both are flagged)</td><td>Yes</td></tr>
+      <tr><td>New device</td><td>A phone was used by this person for the first time</td><td>No (informational)</td></tr>
+      <tr><td>Exception clock-out / clock-in</td><td>Recorded without a verifier</td><td>Yes</td></tr>
+      <tr><td>Long shift</td><td>Open more than 16 hours</td><td>Yes</td></tr>
+      <tr><td>Quick reversal</td><td>Opposite action within 2 minutes</td><td>No (informational)</td></tr>
+      <tr><td>Flagged by verifier</td><td>A lead or manager raised a concern</td><td>Yes</td></tr>
+      <tr><td>Verifier outside geofence</td><td>A verifier started a session away from the workplace</td><td>Yes</td></tr>
+      <tr><td>Exception duty</td><td>Verified under an exception duty assignment</td><td>Yes</td></tr>
+      <tr><td>Temporary verifier</td><td>Verified under temporary authority</td><td>No (for the report)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="troubleshooting" aria-labelledby="ts-h">
+  <div class="part-label">Reference</div>
+  <h2 id="ts-h">Troubleshooting</h2>
+  <details class="faq"><summary>"This code has expired"</summary><p>The code changes every 30 seconds. Scan the code that's on the verifier's screen right now.</p></details>
+  <details class="faq"><summary>"This isn't a DTR attendance code"</summary><p>You scanned something else, or the link was damaged. Scan the QR code on the verifier's DTR screen.</p></details>
+  <details class="faq"><summary>"This verifier has stopped verifying" / "can't verify right now"</summary><p>Their session ended or their authority (duty, temporary grant or manager session) expired or was revoked. Ask a verifier who is on duty.</p></details>
+  <details class="faq"><summary>"You can't verify your own attendance"</summary><p>You scanned your own code. Ask another verifier.</p></details>
+  <details class="faq"><summary>"This verifier can't verify you"</summary><p>You're the Lead on Duty and scanned a temporary verifier. Leads must be verified by another lead or a manager.</p></details>
+  <details class="faq"><summary>"This confirmation expired"</summary><p>More than 90 seconds passed between scanning and confirming. Scan again.</p></details>
+  <details class="faq"><summary>"That doesn't match your current status"</summary><p>For example, you tried to clock in while already clocked in. Check Home.</p></details>
+  <details class="faq"><summary>"Too many scans"</summary><p>Wait a minute and scan again.</p></details>
+  <details class="faq"><summary>"You're offline"</summary><p>Nothing was recorded. Reconnect and try again. An amber banner appears at the top whenever you're offline.</p></details>
+  <details class="faq"><summary>The camera doesn't open the link</summary><p>Make sure you're using the phone's camera app (or a QR scanner) and tap the notification or banner that appears. Good lighting and holding steady help.</p></details>
+  <details class="faq"><summary>"Location not available"</summary><p>You can still continue. Allowing location in your browser settings avoids a review flag.</p></details>
+  <details class="faq"><summary>I forgot to scan</summary><p>Request a correction from History. A manager will review it.</p></details>
+  <details class="faq"><summary>I lost my phone with the authenticator app</summary><p>Use one of your backup codes (<strong>Use a backup code</strong> on the sign-in code screen). If you have none left, ask your administrator.</p></details>
+  <details class="faq"><summary>The Verify screen says I can't verify</summary><p>You're outside your duty window (you can start 15 minutes early), your temporary authority hasn't been approved or has ended, or you have no duty scheduled. Your next duty time is shown if there is one.</p></details>
+</section>
+
+<section class="part" id="privacy" aria-labelledby="priv-h">
+  <div class="part-label">Reference</div>
+  <h2 id="priv-h">Privacy</h2>
+  <p>Arnic DTR applies the Philippine Data Privacy Act of 2012 (RA 10173). The published privacy notice is the authoritative statement; in summary:</p>
+  <ul>
+    <li><strong>Location is collected only at the moment of an action</strong> (scan confirmation, exception, or starting a session), never in the background.</li>
+    <li><strong>Raw GPS coordinates, IP addresses, browser details and device links are deleted after 90 days.</strong> If the record is under review, they're kept until 90 days after the review is resolved. The attendance record keeps only "inside / outside / no GPS" and a distance band.</li>
+    <li><strong>Verifiers never see your exact location</strong>, only inside or outside.</li>
+    <li><strong>Managers</strong> can see evidence for their workplaces, and every view is recorded in the audit log.</li>
+    <li><strong>You</strong> can download all your data from Profile, and request corrections from History.</li>
+  </ul>
+  <div class="callout note"><strong>For organisations</strong>Before go-live: appoint a DPO, run a privacy impact assessment, check whether NPC registration is required, prepare a breach response plan, and sign a data processing agreement with your hosting provider.</div>
+</section>
+
+<!-- ================================================================== -->
+<section class="part" id="architecture" aria-labelledby="arch-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="arch-h">Architecture</h2>
+  <p class="lede">One Next.js application (UI and JSON API), one PostgreSQL database, and one daily scheduled script. No Redis, queues, object storage or WebSockets.</p>
+
+  <figure class="diagram" id="diag-arch">
+    <figcaption id="diag-arch-cap">Interactive: architecture map</figcaption>
+    <p class="diag-hint">Click or tab to a component. Its connections are highlighted and the panel explains its job and where its code lives.</p>
+    <div class="diag-canvas"><svg viewBox="0 0 790 340" role="group" aria-labelledby="diag-arch-cap"><rect class="d-group" x="185" y="12" width="400" height="300" rx="14"/><text x="200" y="32" class="sub">Next.js app (one Node process)</text><g class="d-node" data-id="emp" aria-label="Employee phone, camera + browser"><rect x="10" y="30" width="145" height="52" rx="10"/><text x="82.5" y="53.0" text-anchor="middle" class="t">Employee phone</text><text x="82.5" y="69.0" text-anchor="middle" class="sub">camera + browser</text></g><g class="d-node" data-id="ver" aria-label="Verifier phone, QR screen + roster"><rect x="10" y="150" width="145" height="52" rx="10"/><text x="82.5" y="173.0" text-anchor="middle" class="t">Verifier phone</text><text x="82.5" y="189.0" text-anchor="middle" class="sub">QR screen + roster</text></g><g class="d-node" data-id="mgr" aria-label="Manager / admin, back office"><rect x="10" y="268" width="145" height="52" rx="10"/><text x="82.5" y="291.0" text-anchor="middle" class="t">Manager / admin</text><text x="82.5" y="307.0" text-anchor="middle" class="sub">back office</text></g><g class="d-node" data-id="proxy" aria-label="proxy.ts, sign-in redirect only"><rect x="200" y="45" width="170" height="46" rx="10"/><text x="285.0" y="65.0" text-anchor="middle" class="t">proxy.ts</text><text x="285.0" y="81.0" text-anchor="middle" class="sub">sign-in redirect only</text></g><g class="d-node" data-id="pages" aria-label="Pages (RSC), (app) · (console) · (auth)"><rect x="200" y="110" width="170" height="46" rx="10"/><text x="285.0" y="130.0" text-anchor="middle" class="t">Pages (RSC)</text><text x="285.0" y="146.0" text-anchor="middle" class="sub">(app) · (console) · (auth)</text></g><g class="d-node" data-id="routes" aria-label="Route handlers, /api/* via route()"><rect x="200" y="175" width="170" height="46" rx="10"/><text x="285.0" y="195.0" text-anchor="middle" class="t">Route handlers</text><text x="285.0" y="211.0" text-anchor="middle" class="sub">/api/* via route()</text></g><g class="d-node" data-id="auth" aria-label="Better Auth, sessions · 2FA · lockout"><rect x="200" y="240" width="170" height="46" rx="10"/><text x="285.0" y="260.0" text-anchor="middle" class="t">Better Auth</text><text x="285.0" y="276.0" text-anchor="middle" class="sub">sessions · 2FA · lockout</text></g><g class="d-node" data-id="tokens" aria-label="QR token service, HMAC, 30 s windows"><rect x="400" y="45" width="170" height="46" rx="10"/><text x="485.0" y="65.0" text-anchor="middle" class="t">QR token service</text><text x="485.0" y="81.0" text-anchor="middle" class="sub">HMAC, 30 s windows</text></g><g class="d-node" data-id="services" aria-label="Services + policies, attendance · review …"><rect x="400" y="110" width="170" height="46" rx="10"/><text x="485.0" y="130.0" text-anchor="middle" class="t">Services + policies</text><text x="485.0" y="146.0" text-anchor="middle" class="sub">attendance · review …</text></g><g class="d-node" data-id="authority" aria-label="Authority check, duty · temporary · manager"><rect x="400" y="175" width="170" height="46" rx="10"/><text x="485.0" y="195.0" text-anchor="middle" class="t">Authority check</text><text x="485.0" y="211.0" text-anchor="middle" class="sub">duty · temporary · manager</text></g><g class="d-node" data-id="audit" aria-label="Audit + settings, append-only log"><rect x="400" y="240" width="170" height="46" rx="10"/><text x="485.0" y="260.0" text-anchor="middle" class="t">Audit + settings</text><text x="485.0" y="276.0" text-anchor="middle" class="sub">append-only log</text></g><g class="d-node" data-id="db" aria-label="PostgreSQL, constraints · triggers"><rect x="625" y="125" width="155" height="96" rx="10"/><text x="702.5" y="170.0" text-anchor="middle" class="t">PostgreSQL</text><text x="702.5" y="186.0" text-anchor="middle" class="sub">constraints · triggers</text></g><g class="d-node" data-id="maint" aria-label="Daily maintenance, purge · long shifts"><rect x="625" y="262" width="155" height="50" rx="10"/><text x="702.5" y="284.0" text-anchor="middle" class="t">Daily maintenance</text><text x="702.5" y="300.0" text-anchor="middle" class="sub">purge · long shifts</text></g><path class="d-edge" data-from="emp" data-to="proxy" d="M155 50 L200 66" /><path class="d-edge" data-from="emp" data-to="routes" d="M155 66 L200 190" /><path class="d-edge" data-from="ver" data-to="routes" d="M155 178 L200 196" /><path class="d-edge" data-from="mgr" data-to="pages" d="M155 290 L200 142" /><path class="d-edge" data-from="pages" data-to="services" d="M370 133 L400 133" /><path class="d-edge" data-from="routes" data-to="services" d="M370 192 L400 145" /><path class="d-edge" data-from="routes" data-to="authority" d="M370 200 L400 200" /><path class="d-edge" data-from="services" data-to="tokens" d="M485 110 L485 91" /><path class="d-edge" data-from="services" data-to="db" d="M570 133 L625 160" /><path class="d-edge" data-from="authority" data-to="db" d="M570 198 L625 185" /><path class="d-edge" data-from="audit" data-to="db" d="M570 260 L625 205" /><path class="d-edge" data-from="auth" data-to="db" d="M285 286 L285 300 L600 300 L600 215 L625 215" /><path class="d-edge" data-from="maint" data-to="db" d="M702 262 L702 221" /></svg></div>
+    <div class="diag-panel" id="arch-panel" aria-live="polite"><p>Select a component.</p></div>
+  </figure>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Concern</th><th>Choice</th></tr></thead>
+    <tbody>
+      <tr><td>Framework</td><td>Next.js 16 App Router, TypeScript, Cache Components + Partial Prefetching. Signed-in pages read the session inside <code>&lt;Suspense&gt;</code>.</td></tr>
+      <tr><td>Database</td><td>PostgreSQL 15+ (17 in dev/CI). Integrity enforced with checks, partial unique indexes, triggers and role grants.</td></tr>
+      <tr><td>ORM</td><td>Drizzle ORM with SQL migrations in <code>drizzle/</code>, <code>casing: "snake_case"</code></td></tr>
+      <tr><td>Auth</td><td>Better Auth: username plugin (employee number), TOTP two-factor plugin, database sessions, rate limiting; custom per-account lockout hooks</td></tr>
+      <tr><td>Validation</td><td>Zod 4 at every API boundary</td></tr>
+      <tr><td>UI</td><td>Tailwind CSS 4, shadcn/ui (Radix), lucide-react, next-themes, TanStack Table v9, sonner, <code>qrcode</code></td></tr>
+      <tr><td>Tests</td><td>Vitest (unit + integration on real Postgres), Playwright + axe-core (e2e)</td></tr>
+    </tbody>
+  </table></div>
+  <h4>Request path</h4>
+  <p><code>src/proxy.ts</code> (Next 16's renamed middleware) only redirects visitors without a session cookie to sign-in, preserving the destination. <strong>It is not a security boundary.</strong> Every route handler goes through <code>route()</code> in <code>src/server/http.ts</code>, which calls <code>requireActor()</code>: it loads the user fresh from the database and enforces the active-account, two-factor and privacy-notice gates. Services then apply policy functions from <code>src/server/policies.ts</code>. Pages use <code>pageActor()</code>, the redirecting equivalent.</p>
+  <h4>Project layout</h4>
+<pre tabindex="0"><code>src/
+  app/(app)/          Mobile app pages
+  app/(console)/      Back office (managers, admins)
+  app/(auth)/         Sign-in, two-factor, privacy notice
+  app/api/            44 JSON route handlers
+  app/dev/gallery/    Component gallery (development only)
+  server/
+    auth/             Better Auth config, requireActor(), pageActor()
+    services/         attendance, sessions, temp-authority, exceptions,
+                      review, duty, admin, privacy, views, options
+    attendance/state.ts  Effective events, state, sequence checks
+    authority.ts      Duty / temporary / manager authority resolution
+    tokens.ts         HMAC QR tokens
+    policies.ts       Pure permission functions
+    settings.ts       Typed settings with defaults
+    db/schema.ts      Tables, enums, constraints, indexes
+  components/         Shared UI (StatusBadge, DataTable, ConfirmDialog, shells)
+  styles/tokens.css   Design tokens (light/dark)
+drizzle/              Migrations incl. append-only triggers and arnic_app role
+scripts/              migrate.ts, seed.ts, maintenance.ts
+tests/                unit/, integration/, e2e/</code></pre>
+</section>
+
+<section class="part" id="data-model" aria-labelledby="dm-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="dm-h">Data model</h2>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Table</th><th>Purpose</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>user</code>, <code>session</code>, <code>account</code>, <code>verification</code>, <code>two_factor</code></td><td>Better Auth identity</td><td><code>user</code> extended with role, lead/temp eligibility, home workplace, active</td></tr>
+      <tr><td><code>workplaces</code></td><td>Location, timezone, geofence radius</td><td></td></tr>
+      <tr><td><code>manager_workplaces</code></td><td>Manager scope</td><td></td></tr>
+      <tr><td><code>settings</code></td><td>Admin-editable settings</td><td>Defaults live in code</td></tr>
+      <tr><td><code>user_photos</code></td><td>Small photos (≤200 KB) in <code>bytea</code></td><td></td></tr>
+      <tr><td><code>privacy_notices</code>, <code>privacy_notice_acceptances</code></td><td>Versioned notices and who accepted them</td><td></td></tr>
+      <tr><td><code>duty_assignments</code></td><td>Lead duty windows, exception assignments</td><td>Cancelled, never deleted</td></tr>
+      <tr><td><code>temp_verifier_grants</code></td><td>Requests, approvals, expiry, revocation</td><td>Approver ≠ grantee (check)</td></tr>
+      <tr><td><code>verification_sessions</code></td><td>A verifier showing QR codes</td><td>Authority snapshot; one active per verifier (partial unique index)</td></tr>
+      <tr><td><code>scan_attempts</code></td><td>Every scan, accepted or rejected; hashed nonce</td><td>IP/UA/device purged after retention</td></tr>
+      <tr><td><code>attendance_events</code></td><td>The official record</td><td><strong>Append-only</strong>; void events; authority copied onto each row</td></tr>
+      <tr><td><code>attendance_evidence</code></td><td>Coordinates, IP, browser, device per event</td><td>Purged after retention</td></tr>
+      <tr><td><code>attendance_flags</code></td><td>Review items</td><td><code>informational</code> separates record-only flags</td></tr>
+      <tr><td><code>correction_requests</code></td><td>Employee requests and decisions</td><td>Reviewer ≠ employee (check)</td></tr>
+      <tr><td><code>devices</code></td><td>Hashed device-cookie tokens per user</td><td>Atomic upsert; stale ones pruned daily</td></tr>
+      <tr><td><code>audit_log</code></td><td>Every authority, review and configuration action</td><td><strong>Append-only</strong></td></tr>
+      <tr><td><code>rate_limits</code></td><td>Fixed-window counters</td><td>No Redis needed</td></tr>
+    </tbody>
+  </table></div>
+  <h4>Effective state</h4>
+  <p>An employee's <em>effective events</em> are their clock-in/out events not referenced by any void event, ordered by <code>effective_at</code>. If the last is a clock-in, they're clocked in. <code>effective_at</code> is the official attendance time; <code>recorded_at</code> is when the row was written (equal for QR events, different for corrections).</p>
+</section>
+
+<section class="part" id="authority" aria-labelledby="auth-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="auth-h">Authority model</h2>
+  <p><code>resolveAuthority(session, now)</code> (in <code>src/server/authority.ts</code>) is called when a token is issued, when a scan is validated and when it's confirmed:</p>
+  <ul>
+    <li><strong>duty:</strong> assignment not cancelled and <code>starts_at − grace ≤ now &lt; ends_at</code>.</li>
+    <li><strong>temporary:</strong> grant approved, not revoked, <code>valid_from ≤ now &lt; valid_until</code>.</li>
+    <li><strong>manager:</strong> still manages the workplace and within the session limit.</li>
+  </ul>
+  <p>Starting a session chooses the strongest authority available: duty, then temporary, then manager. Expiry needs no background job; it's evaluated on every read. Revocation also ends open sessions for that grant.</p>
+</section>
+
+<section class="part" id="qr-tokens" aria-labelledby="qr-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="qr-h">QR tokens</h2>
+<pre tabindex="0"><code>window  = floor(server_now / 30 s)
+mac     = HMAC-SHA256(QR_SECRETS[keyId], "qr|v1|" + sessionId + "|" + window), first 16 bytes
+token   = "v1." + keyId + "." + base64url(sessionId) + "." + window + "." + base64url(mac)
+QR text = APP_URL/scan?t=&lt;token&gt;</code></pre>
+  <ul>
+    <li>Valid for the current window, or the previous window during the first 10 s: at most 40 s.</li>
+    <li>Constant-time MAC comparison; nothing is stored per rotation.</li>
+    <li>Replay is prevented by the short lifetime, single-use per-employee nonces, <code>UNIQUE(scan_attempt_id)</code> on events, the per-employee row lock, the cooldown and rate limits.</li>
+    <li>The verifier's page refreshes using the server's <code>expiresIn</code>, so the phone's clock is irrelevant.</li>
+  </ul>
+
+  <figure class="diagram" id="diag-qr">
+    <figcaption id="diag-qr-cap">Interactive: QR code timeline</figcaption>
+    <p class="diag-hint">Drag the sliders. Grey and white bands are 30-second windows; the amber strips are the 10-second overlap when the previous code still works. The bar shows the code's whole life.</p>
+    <div class="diag-form">
+      <label for="qr-gen">Code shown at <span id="qr-gen-val">12 s</span>
+        <input id="qr-gen" type="range" min="0" max="119" value="12">
+      </label>
+      <label for="qr-scan">Scanned at <span id="qr-scan-val">35 s</span>
+        <input id="qr-scan" type="range" min="0" max="150" value="35">
+      </label>
+    </div>
+    <div class="diag-canvas"><svg id="qr-svg" viewBox="0 0 700 150" role="img" aria-labelledby="diag-qr-cap"></svg></div>
+    <div class="diag-panel" id="qr-panel" aria-live="polite"><p>A code is valid in its own 30-second window and for the first 10 seconds of the next one: at most 40 seconds.</p></div>
+  </figure>
+</section>
+
+<section class="part" id="scan-flow" aria-labelledby="sf-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="sf-h">Scan and confirm</h2>
+  <figure class="diagram" id="diag-seq">
+    <figcaption id="diag-seq-cap">Interactive: one clock-in, step by step</figcaption>
+    <p class="diag-hint">Use Next and Previous, press Play, or click any arrow.</p>
+    <div class="diag-canvas"><svg viewBox="0 0 760 500" role="group" aria-labelledby="diag-seq-cap"><g class="d-head" data-id="h" aria-label="Verifier phone"><rect x="23" y="12" width="144" height="40" rx="10"/><text x="95.0" y="36.0" text-anchor="middle" class="t">Verifier phone</text></g><line class="d-life" x1="95" y1="52" x2="95" y2="490"/><g class="d-head" data-id="h" aria-label="Employee phone"><rect x="208" y="12" width="144" height="40" rx="10"/><text x="280.0" y="36.0" text-anchor="middle" class="t">Employee phone</text></g><line class="d-life" x1="280" y1="52" x2="280" y2="490"/><g class="d-head" data-id="h" aria-label="Server"><rect x="398" y="12" width="144" height="40" rx="10"/><text x="470.0" y="36.0" text-anchor="middle" class="t">Server</text></g><line class="d-life" x1="470" y1="52" x2="470" y2="490"/><g class="d-head" data-id="h" aria-label="PostgreSQL"><rect x="588" y="12" width="144" height="40" rx="10"/><text x="660.0" y="36.0" text-anchor="middle" class="t">PostgreSQL</text></g><line class="d-life" x1="660" y1="52" x2="660" y2="490"/><g class="d-msg" data-step="0" aria-label="Step 1: GET /api/sessions/:id/qr"><path class="hit" d="M101 92 L464 92"/><path class="d-edge" d="M101 92 L464 92"/><text x="282.5" y="78.0" text-anchor="middle" class="lbl">GET /api/sessions/:id/qr</text><circle cx="111" cy="92" r="9"/><text x="111" y="96" text-anchor="middle" class="sub" style="font-size:10px;font-weight:700">1</text></g><g class="d-msg" data-step="1" aria-label="Step 2: { url, expiresIn }: new code every 30 s"><path class="hit" d="M464 136 L101 136"/><path class="d-edge" d="M464 136 L101 136"/><text x="282.5" y="122.0" text-anchor="middle" class="lbl">{ url, expiresIn }: new code every 30 s</text><circle cx="454" cy="136" r="9"/><text x="454" y="140" text-anchor="middle" class="sub" style="font-size:10px;font-weight:700">2</text></g><g class="d-msg" data-step="2" aria-label="Step 3: camera → /scan?t=… → POST /api/scan"><path class="hit" d="M286 180 L464 180"/><path class="d-edge" d="M286 180 L464 180"/><text x="375.0" y="166.0" text-anchor="middle" class="lbl">camera → /scan?t=… → POST /api/scan</text><circle cx="296" cy="180" r="9"/><text x="296" y="184" text-anchor="middle" class="sub" style="font-size:10px;font-weight:700">3</text></g><g class="d-msg" data-step="3" aria-label="Step 4: token · authority · policy · log"><path class="hit" d="M476 224 L654 224"/><path class="d-edge" d="M476 224 L654 224"/><text x="565.0" y="210.0" text-anchor="middle" class="lbl">token · authority · policy · log</text><circle cx="486" cy="224" r="9"/><text x="486" y="228" text-anchor="middle" class="sub" style="font-size:10px;font-weight:700">4</text></g><g class="d-msg" data-step="4" aria-label="Step 5: confirm screen + nonce (90 s)"><path class="hit" d="M464 268 L286 268"/><path class="d-edge" d="M464 268 L286 268"/><text x="375.0" y="254.0" text-anchor="middle" class="lbl">confirm screen + nonce (90 s)</text><circle cx="454" cy="268" r="9"/><text x="454" y="272" text-anchor="middle" class="sub" style="font-size:10px;font-weight:700">5</text></g><g class="d-msg" data-step="5" aria-label="Step 6: POST /api/attendance/confirm"><path class="hit" d="M286 312 L464 312"/><path class="d-edge" d="M286 312 L464 312"/><text x="375.0" y="298.0" text-anchor="middle" class="lbl">POST /api/attendance/confirm</text><circle cx="296" cy="312" r="9"/><text x="296" y="316" text-anchor="middle" class="sub" style="font-size:10px;font-weight:700">6</text></g><g class="d-msg" data-step="6" aria-label="Step 7: lock · re-check · insert at now()"><path class="hit" d="M476 356 L654 356"/><path class="d-edge" d="M476 356 L654 356"/><text x="565.0" y="342.0" text-anchor="middle" class="lbl">lock · re-check · insert at now()</text><circle cx="486" cy="356" r="9"/><text x="486" y="360" text-anchor="middle" class="sub" style="font-size:10px;font-weight:700">7</text></g><g class="d-msg" data-step="7" aria-label="Step 8: success: time, verifier, reference"><path class="hit" d="M464 400 L286 400"/><path class="d-edge" d="M464 400 L286 400"/><text x="375.0" y="386.0" text-anchor="middle" class="lbl">success: time, verifier, reference</text><circle cx="454" cy="400" r="9"/><text x="454" y="404" text-anchor="middle" class="sub" style="font-size:10px;font-weight:700">8</text></g><g class="d-msg" data-step="8" aria-label="Step 9: roster poll (5 s) → new entry"><path class="hit" d="M101 444 L464 444"/><path class="d-edge" d="M101 444 L464 444"/><text x="282.5" y="430.0" text-anchor="middle" class="lbl">roster poll (5 s) → new entry</text><circle cx="111" cy="444" r="9"/><text x="111" y="448" text-anchor="middle" class="sub" style="font-size:10px;font-weight:700">9</text></g></svg></div>
+    <div class="diag-controls" role="group" aria-label="Sequence controls">
+      <button type="button" id="seq-prev">← Previous</button>
+      <button type="button" class="primary" id="seq-next">Next →</button>
+      <button type="button" id="seq-play">▶ Play</button>
+      <span class="spacer"></span>
+      <span class="readout" id="seq-count">Step 1 of 9</span>
+    </div>
+    <div class="diag-panel" id="seq-panel" aria-live="polite"></div>
+  </figure>
+</section>
+
+<section class="part" id="integrity" aria-labelledby="int-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="int-h">Integrity and security</h2>
+  <ul>
+    <li><strong>Append-only:</strong> triggers reject UPDATE, DELETE and TRUNCATE on <code>attendance_events</code> and <code>audit_log</code> for every role; the <code>arnic_app</code> role also lacks those privileges.</li>
+    <li><strong>Database checks:</strong> verifier ≠ employee; QR events require session, scan attempt and verifier; temporary events require grant, authoriser and authority window; exceptions require a reason; reviewers can't decide their own corrections or flags; an event can be voided only once.</li>
+    <li><strong>Concurrency:</strong> every attendance write locks the employee's <code>user</code> row (<code>SELECT … FOR UPDATE</code>). Tested: 20 concurrent confirmations produce exactly one event.</li>
+    <li><strong>Authentication:</strong> two-factor required for leads, managers and admins; per-account lockout; inactive accounts can't create sessions; deactivation deletes sessions.</li>
+    <li><strong>Headers:</strong> CSP (<code>frame-ancestors 'none'</code>, <code>connect-src 'self'</code>), X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy (geolocation self only), COOP; HSTS and secure cookies when <code>APP_URL</code> is HTTPS.</li>
+    <li><strong>Logging:</strong> unexpected errors log only name, SQL code and constraint, never messages (which can contain query parameters such as coordinates).</li>
+    <li><strong>Secrets:</strong> nonces and device tokens are stored only as SHA-256 hashes; QR keys live in environment variables.</li>
+  </ul>
+  <h4>Error codes</h4>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Code</th><th>HTTP</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>VALIDATION</code></td><td>400</td><td>Invalid input (details list fields)</td></tr>
+      <tr><td><code>QR_INVALID</code></td><td>400</td><td>Bad token signature or format</td></tr>
+      <tr><td><code>UNAUTHENTICATED</code></td><td>401</td><td>No valid session</td></tr>
+      <tr><td><code>FORBIDDEN</code>, <code>POLICY_DENIED</code></td><td>403</td><td>Role, scope or policy refuses</td></tr>
+      <tr><td><code>TWO_FACTOR_REQUIRED</code>, <code>NOTICE_REQUIRED</code></td><td>403</td><td>Sign-in gates not completed</td></tr>
+      <tr><td><code>SELF_VERIFY</code>, <code>SELF_APPROVAL</code></td><td>403</td><td>Acting on your own attendance or authority</td></tr>
+      <tr><td><code>NOT_ELIGIBLE</code></td><td>403</td><td>Eligibility not met (e.g. not clocked in for temporary authority)</td></tr>
+      <tr><td><code>NOT_FOUND</code></td><td>404</td><td>Missing or not visible to you</td></tr>
+      <tr><td><code>QR_EXPIRED</code></td><td>410</td><td>Token older than its window</td></tr>
+      <tr><td><code>SESSION_INACTIVE</code>, <code>AUTHORITY_EXPIRED</code>, <code>OUTSIDE_DUTY_WINDOW</code></td><td>409</td><td>Verifier authority not valid now</td></tr>
+      <tr><td><code>INVALID_STATE</code>, <code>NONCE_INVALID</code>, <code>ACTIVE_SESSION_EXISTS</code>, <code>QUICK_REVERSAL_ACK_REQUIRED</code></td><td>409</td><td>Conflicts with current state</td></tr>
+      <tr><td><code>RATE_LIMITED</code></td><td>429</td><td>Too many requests</td></tr>
+    </tbody>
+  </table></div>
+  <p>All errors use the envelope <code>{ "error": { "code", "message", "details"? } }</code>.</p>
+</section>
+
+<section class="part" id="api" aria-labelledby="api-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="api-h">API reference</h2>
+  <p>All endpoints are JSON, require a session (except <code>/api/auth/*</code>), and return <code>cache-control: no-store</code>.</p>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Method</th><th>Path</th><th>Who</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method GET">GET</span> <span class="method POST">POST</span></td><td><code>/api/auth/*</code></td><td>Anyone</td><td>Better Auth: sign-in, sign-out, two-factor</td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/sessions</code></td><td>Verifier</td><td>Start a session <code>{ workplaceId, location? }</code></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/sessions</code></td><td>Verifier</td><td>Own active session</td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/sessions/:id/qr</code></td><td>Session owner</td><td>Current scan URL and seconds to expiry</td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/sessions/:id/roster?since=</code></td><td>Owner, lead over temp, manager</td><td>Verified events and attention list</td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/sessions/:id/end</code></td><td>Owner</td><td>End session</td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/flags</code></td><td>Verifier, manager</td><td>Flag an event or session <code>{ eventId?, sessionId?, note }</code></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/scan</code></td><td>Employee</td><td>Validate token, get nonce <code>{ token }</code></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/attendance/confirm</code></td><td>Employee</td><td><code>{ nonce, action, location?, acknowledgeQuickReversal? }</code></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/attendance/status</code></td><td>Self</td><td>State, last event, exception availability, temporary authority</td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/attendance/history?from&amp;to</code></td><td>Self</td><td>Events by day and corrections</td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/attendance/exception-clock-out</code></td><td>Employee</td><td><code>{ reason, location? }</code></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/attendance/exception-clock-in</code></td><td>Lead on Duty</td><td><code>{ reason, location? }</code></td></tr>
+      <tr><td><span class="method GET">GET</span> <span class="method POST">POST</span></td><td><code>/api/temp-authority/requests</code></td><td>Lead/manager · employee</td><td>List pending · request <code>{ workplaceId, reason }</code></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/temp-authority/requests/:id/approve</code></td><td>Lead on Duty, manager</td><td><code>{ durationMinutes? }</code> (managers only)</td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/temp-authority/requests/:id/reject</code></td><td>Lead on Duty, manager</td><td><code>{ reason }</code></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/temp-authority/requests/:id/cancel</code></td><td>Requester</td><td>Cancel own pending request</td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/temp-authority/grants</code></td><td>Manager</td><td>Direct grant <code>{ granteeId, workplaceId, durationMinutes, reason }</code></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/temp-authority/grants/:id/revoke</code></td><td>Approver, original lead, manager</td><td><code>{ reason }</code></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/temp-authority/active</code></td><td>Lead/manager</td><td>Active grants in scope</td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/temp-authority/mine</code></td><td>Self</td><td>Own pending/active grant</td></tr>
+      <tr><td><span class="method GET">GET</span> <span class="method POST">POST</span></td><td><code>/api/corrections</code></td><td>Self</td><td>Own requests · submit <code>{ kind, targetEventId?, eventType?, effectiveAt?, workplaceId?, reason }</code></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/corrections/:id/withdraw</code></td><td>Requester</td><td>Withdraw pending request</td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/manager/corrections?status=</code></td><td>Manager</td><td>Queue</td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/manager/corrections/:id/decide</code></td><td>Manager (not own)</td><td><code>{ decision, reason }</code></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/manager/flags?status&amp;type&amp;q&amp;includeInformational</code></td><td>Manager</td><td>Flag queue</td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/manager/flags/:id/resolve</code></td><td>Manager (not own/raised)</td><td><code>{ decision, reason, correctedAt? }</code></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/manager/open-shifts</code></td><td>Manager</td><td>Shifts over the maximum</td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/manager/reports/temp-verifier-events?from&amp;to</code></td><td>Manager</td><td>Temporary verifier report</td></tr>
+      <tr><td><span class="method GET">GET</span> <span class="method POST">POST</span></td><td><code>/api/manager/duty-assignments</code></td><td>Manager</td><td>List · create <code>{ leadId, workplaceId, startsAt, endsAt, isException?, exceptionReason? }</code></td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/manager/duty-assignments/:id/cancel</code></td><td>Manager</td><td><code>{ reason }</code></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/manager/events/:id/evidence</code></td><td>Manager, the employee</td><td>Coordinates, IP, device (manager views audited)</td></tr>
+      <tr><td><span class="method GET">GET</span> <span class="method POST">POST</span></td><td><code>/api/admin/users</code></td><td>Admin</td><td>List (<code>?q=</code>) · create</td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td><code>/api/admin/users/:id</code></td><td>Admin</td><td>Update or deactivate (requires <code>reason</code>)</td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td><code>/api/admin/users/:id/photo</code></td><td>Admin</td><td>Multipart <code>photo</code> ≤200 KB</td></tr>
+      <tr><td><span class="method GET">GET</span> <span class="method POST">POST</span></td><td><code>/api/admin/workplaces</code></td><td>Admin</td><td>List · create</td></tr>
+      <tr><td><span class="method PATCH">PATCH</span></td><td><code>/api/admin/workplaces/:id</code></td><td>Admin</td><td>Update (requires <code>reason</code>)</td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/admin/settings</code></td><td>Admin</td><td>All settings with defaults</td></tr>
+      <tr><td><span class="method PUT">PUT</span></td><td><code>/api/admin/settings/:key</code></td><td>Admin</td><td><code>{ value, reason }</code></td></tr>
+      <tr><td><span class="method GET">GET</span> <span class="method POST">POST</span></td><td><code>/api/admin/privacy-notices</code></td><td>Admin</td><td>List · publish <code>{ version, bodyMd }</code></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/privacy/notice</code></td><td>Signed in</td><td>Current notice</td></tr>
+      <tr><td><span class="method POST">POST</span></td><td><code>/api/privacy/notice/accept</code></td><td>Signed in</td><td><code>{ version }</code></td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/privacy/my-data</code></td><td>Self</td><td>JSON export download</td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/users/:id/photo</code></td><td>Signed in</td><td>User photo</td></tr>
+      <tr><td><span class="method GET">GET</span></td><td><code>/api/workplaces</code></td><td>Signed in</td><td>Active workplaces (id, name, timezone)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="settings-ref" aria-labelledby="set-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="set-h">Settings</h2>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Key</th><th>Default</th><th>Allowed</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>qr_window_s</code></td><td>30</td><td>10–120</td><td>QR rotation (seconds)</td></tr>
+      <tr><td><code>qr_overlap_s</code></td><td>10</td><td>0–30</td><td>Previous code still accepted for this long</td></tr>
+      <tr><td><code>nonce_ttl_s</code></td><td>90</td><td>30–300</td><td>Time to confirm after scanning</td></tr>
+      <tr><td><code>duty_grace_min</code></td><td>15</td><td>0–120</td><td>Early start for leads</td></tr>
+      <tr><td><code>temp_default_min</code></td><td>30</td><td>5–240</td><td>Default temporary authority</td></tr>
+      <tr><td><code>temp_max_min</code></td><td>240</td><td>5–720</td><td>Maximum a manager may grant</td></tr>
+      <tr><td><code>manager_session_max_h</code></td><td>12</td><td>1–24</td><td>Maximum manager session</td></tr>
+      <tr><td><code>cooldown_s</code></td><td>120</td><td>0–900</td><td>Duplicate and quick-reversal window</td></tr>
+      <tr><td><code>max_open_shift_h</code></td><td>16</td><td>4–48</td><td>Long-shift threshold</td></tr>
+      <tr><td><code>evidence_retention_days</code></td><td>90</td><td>7–3650</td><td>Evidence purge age</td></tr>
+      <tr><td><code>roster_poll_s</code></td><td>5</td><td>2–60</td><td>Roster refresh</td></tr>
+      <tr><td><code>scan_rate_per_min</code></td><td>10</td><td>1–120</td><td>Scans per person per minute</td></tr>
+      <tr><td><code>scan_rate_per_ip_min</code></td><td>60</td><td>1–1000</td><td>Scans per IP per minute</td></tr>
+      <tr><td><code>signin_max_failures</code></td><td>5</td><td>3–20</td><td>Failures before lockout</td></tr>
+      <tr><td><code>signin_lock_min</code></td><td>15</td><td>1–240</td><td>Lockout period</td></tr>
+      <tr><td><code>record_retention_years</code></td><td>empty</td><td>1–100</td><td>Official record retention (not yet applied; pending policy)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="dev-setup" aria-labelledby="dev-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="dev-h">Local development</h2>
+<pre tabindex="0"><code>npm install
+createdb arnic_dtr
+cp .env.example .env        # DATABASE_URL, BETTER_AUTH_SECRET, QR_SECRETS, PAYROLL_DATA_KEYS, SEED_ADMIN_PASSWORD
+npm run db:migrate
+npm run db:seed:demo        # admin, Main Office, mgr-reyes, lead-cruz, emp-santos, emp-lim
+npm run dev                 # http://localhost:3000</code></pre>
+  <p>Demo passwords equal <code>SEED_ADMIN_PASSWORD</code>. The demo seed doesn't create duty assignments: sign in as <code>mgr-reyes</code>, open <strong>Duty schedule</strong> and assign <code>lead-cruz</code> to try the full flow. To test scanning on a real phone, expose the dev server over HTTPS on your network (cameras and geolocation require a secure origin) and set <code>APP_URL</code> to that address.</p>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run lint</code> · <code>npm run typecheck</code></td><td>ESLint · route types + TypeScript</td></tr>
+      <tr><td><code>npm test</code></td><td>Unit + integration tests</td></tr>
+      <tr><td><code>npm run test:e2e</code></td><td>Browser tests on a production build</td></tr>
+      <tr><td><code>npm run db:generate</code></td><td>Generate a migration after editing <code>schema.ts</code></td></tr>
+      <tr><td><code>npm run maintenance</code></td><td>Run the daily job manually</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><strong>Next.js 16 specifics</strong>Middleware is <code>src/proxy.ts</code>. With Cache Components, any component reading cookies, headers or the database must sit inside <code>&lt;Suspense&gt;</code>. Bundled docs are in <code>node_modules/next/dist/docs/</code>.</div>
+</section>
+
+<section class="part" id="testing" aria-labelledby="test-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="test-h">Testing</h2>
+  <ul>
+    <li><strong>Unit</strong> (<code>tests/unit</code>): token windows and overlap edges, rotation, geofence, effective state and voids, duty/grant windows, timezones, every policy, log redaction.</li>
+    <li><strong>Integration</strong> (<code>tests/integration</code>, real PostgreSQL <code>arnic_dtr_test</code>, rebuilt each run): append-only enforcement as <code>arnic_app</code>, constraints, scan/confirm (concurrency, nonce replay, cooldown at 119/121 s, quick reversal, geofence, shared devices, rate limits), duty and sessions, temporary authority lifecycle and expiry at ±1 s, exceptions, flags, corrections, long shifts, purge and holds, evidence auditing, sign-in lockout, a 401 sweep over every route, and a 13-operation × 6-role permission matrix.</li>
+    <li><strong>End-to-end</strong> (<code>tests/e2e</code>, production build, <code>arnic_dtr_e2e</code>): two-factor enrolment, notice, lead session, employee scan, live roster, temporary authority, exception clock-out, correction, keyboard-only manager review, axe WCAG 2.1 AA scans on every page in both themes, light/dark screenshots, and the scan page usable within 2.5 s on slow 4G with 4× CPU throttling.</li>
+  </ul>
+  <p>CI (<code>.github/workflows/ci.yml</code>) runs lint, type-check, all tests and the browser suite against a PostgreSQL 17 service.</p>
+</section>
+
+<section class="part" id="deployment" aria-labelledby="dep-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="dep-h">Deployment and operations</h2>
+  <p>Full details are in <code>docs/DEPLOYMENT.md</code>. In short:</p>
+  <div class="callout note"><strong>Where it runs</strong>Production is hosted on Render, in the Singapore region: a Starter web service for the app, a Basic-256mb Postgres database, and a cron job for the daily maintenance, about $14 a month in total. There is no server to install or patch. Pushing to the main branch builds the app, applies migrations, and switches over; if a migration fails, the old version keeps running. The step-by-step setup is in the &ldquo;Chosen host&rdquo; section of <code>docs/DEPLOYMENT.md</code>.</div>
+  <ol class="steps">
+    <li><strong>Database roles:</strong> an owner login for migrations and a runtime login that is a member of <code>arnic_app</code>.</li>
+    <li><strong>Environment:</strong> <code>DATABASE_URL</code> (runtime), <code>DATABASE_URL_MIGRATOR</code> (owner), <code>APP_URL</code> and <code>BETTER_AUTH_URL</code> (HTTPS), <code>BETTER_AUTH_SECRET</code>, <code>QR_SECRETS</code>, <code>PAYROLL_DATA_KEYS</code> (keep an offline copy), seed admin variables.</li>
+    <li><strong>First run:</strong> <code>npm ci</code> → <code>npm run db:migrate</code> → <code>npm run db:seed</code> → <code>npm run build</code> → <code>npm start</code> behind HTTPS.</li>
+    <li><strong>Daily job:</strong> <code>npm run maintenance</code> purges evidence, flags long shifts, prunes rate limits and stale devices. It's idempotent. On Render it is a cron job scheduled at <code>0 18 * * *</code> (UTC), which is 02:00 in the Philippines.</li>
+    <li><strong>Backups:</strong> daily, encrypted, restore-tested; they contain personal data. On Render, use the database's point-in-time recovery plus a monthly encrypted export kept outside Render.</li>
+  </ol>
+  <h4>Rotating the QR signing key</h4>
+  <p>Set <code>QR_SECRETS=k2:new-secret,k1:old-secret</code> (first key signs, all verify), deploy, and remove <code>k1</code> after a day. Codes live at most 40 seconds.</p>
+  <h4>Upgrades and rollback</h4>
+  <p><code>npm ci &amp;&amp; npm run db:migrate &amp;&amp; npm run build &amp;&amp; npm start</code>. Migrations are additive; roll back by redeploying the previous build. On Render this happens on every push to the main branch, and <em>Events → Rollback</em> returns to an earlier deploy.</p>
+</section>
+
+<!-- ================================================================== -->
+<section class="part" id="glossary" aria-labelledby="gl-h">
+  <div class="part-label">Appendix</div>
+  <h2 id="gl-h">Glossary</h2>
+  <div class="table-wrap" tabindex="0"><table>
+    <tbody>
+      <tr><th scope="row">DTR</th><td>Daily Time Record.</td></tr>
+      <tr><th scope="row">Lead on Duty (LOD)</th><td>A lead-eligible employee holding an active duty assignment.</td></tr>
+      <tr><th scope="row">Verifier</th><td>Whoever shows the QR code: a Lead on Duty, a temporary verifier or a manager.</td></tr>
+      <tr><th scope="row">Verification session</th><td>A period during which one verifier shows QR codes at one workplace.</td></tr>
+      <tr><th scope="row">Duty assignment</th><td>A scheduled window when a lead may verify; an <em>exception</em> assignment is outside the normal schedule.</td></tr>
+      <tr><th scope="row">Temporary grant</th><td>Short-lived verifier authority approved by a lead or manager.</td></tr>
+      <tr><th scope="row">Exception clock-out / clock-in</th><td>Attendance recorded without a verifier, always reviewed.</td></tr>
+      <tr><th scope="row">Nonce</th><td>A single-use secret issued after a valid scan and needed to confirm.</td></tr>
+      <tr><th scope="row">Geofence</th><td>The circle around a workplace used to classify location as inside or outside.</td></tr>
+      <tr><th scope="row">Evidence</th><td>Coordinates, IP, browser and device captured with an action; deleted after 90 days.</td></tr>
+      <tr><th scope="row">Flag</th><td>A review item for managers. Informational flags are kept for reports and don't need a decision.</td></tr>
+      <tr><th scope="row">Void</th><td>A record that cancels an earlier one as part of a correction. Both are kept.</td></tr>
+      <tr><th scope="row">DPO / NPC</th><td>Data Protection Officer / National Privacy Commission (Philippines).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="limitations" aria-labelledby="lim-h">
+  <div class="part-label">Appendix</div>
+  <h2 id="lim-h">Known limitations</h2>
+  <ul>
+    <li><strong>Not yet checked on physical phones.</strong> iOS Safari and Android Chrome need a hands-on check: camera opening the link, return after sign-in, location allowed and denied, and screen-awake behaviour.</li>
+    <li><strong>QR forwarding.</strong> Someone on site could send a live photo of the code to someone nearby within its 40-second life. This is mitigated by geofence and device flags, the verifier's live list with photos, and verifier flagging, but not prevented.</li>
+    <li><strong>GPS can be spoofed.</strong> Location is a signal for review, never proof.</li>
+    <li><strong>Collusion</strong> between a lead and a temporary verifier, or two temporary verifiers verifying each other, is attributable (both names are on every record) but not automatically detected.</li>
+    <li><strong>Not in the MVP:</strong> notifications (dashboards update by polling), in-app scanner, offline mode, bank payment files, BIR form 2316 and alphalist generation (the tax report gives the figures), final-pay computation, enforced device binding, two-factor for ordinary employees, hash-chained audit log.</li>
+    <li><strong>Pending decisions:</strong> retention period for official records and the audit log; login identifier (currently employee number); hosting provider and region; DPO sign-off on the privacy notice and evidence holds.</li>
+    <li><strong>Content Security Policy</strong> allows inline scripts, which Next.js and the theme switcher need.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Arnic DTR Manual · Version 1.0 · 4 November 2026. Design source of truth: <code>docs/SDD.md</code> and <code>openspec/</code>.</p>
+  <a class="back-top" href="#main">Back to top ↑</a>
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-btn");
+  try { var saved = localStorage.getItem("dtr-manual-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  if (btn) btn.addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("dtr-manual-theme", next); } catch (e) {}
+  });
+
+  var filter = document.getElementById("toc-filter");
+  if (filter) filter.addEventListener("input", function () {
+    var q = filter.value.trim().toLowerCase();
+    document.querySelectorAll("nav.toc li").forEach(function (li) {
+      var match = !q || li.textContent.toLowerCase().indexOf(q) !== -1;
+      li.style.display = match ? "" : "none";
+    });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.toc a[href^='#']"));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && byId[e.target.id]) {
+          links.forEach(function (l) { l.classList.remove("active"); l.removeAttribute("aria-current"); });
+          byId[e.target.id].classList.add("active");
+          byId[e.target.id].setAttribute("aria-current", "location");
+        }
+      });
+    }, { rootMargin: "0px 0px -70% 0px" });
+    Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) obs.observe(el); });
+  }
+})();
+</script>
+<script>
+(function () {
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function panel(el, title, body, extra) {
+    el.innerHTML = "<strong>" + title + "</strong><p>" + body + "</p>" + (extra ? '<p class="files">' + extra + "</p>" : "");
+  }
+  /** Makes .d-node groups in a figure keyboard- and click-selectable. */
+  function selectable(fig, onSelect) {
+    $$(".d-node", fig).forEach(function (n) {
+      n.setAttribute("tabindex", "0");
+      n.setAttribute("role", "button");
+      n.addEventListener("click", function () { onSelect(n.getAttribute("data-id")); });
+      n.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(n.getAttribute("data-id")); }
+      });
+    });
+  }
+  /** Runs one diagram's setup so a failure in one never disables the others. */
+  function init(name, fn) {
+    try { fn(); } catch (err) { console.error("Diagram failed: " + name, err); }
+  }
+  function highlight(fig, id) {
+    $$(".d-node", fig).forEach(function (n) {
+      var on = n.getAttribute("data-id") === id;
+      n.classList.toggle("active", on);
+      n.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $$(".d-edge[data-from]", fig).forEach(function (e) {
+      var on = e.getAttribute("data-from") === id || e.getAttribute("data-to") === id;
+      e.classList.toggle("active", on);
+      e.classList.toggle("dim", !on);
+    });
+  }
+
+  /* ---------------- Architecture ---------------- */
+  init("Architecture", function () {
+  var ARCH = {
+    emp: ["Employee phone", "Opens the QR link with the native camera, confirms the action, and shares location once if allowed. No app install.", "src/app/(app)/scan/scan-flow.tsx"],
+    ver: ["Verifier phone", "Shows a fresh QR code every 30 seconds and polls the roster every 5 seconds. Keeps the screen awake where supported.", "src/app/(app)/verify/session-panels.tsx · roster.tsx"],
+    mgr: ["Manager / admin browser", "The back office: queues, schedule, temporary authority, users, workplaces, settings and privacy notices.", "src/app/(console)/console/**"],
+    proxy: ["proxy.ts", "Next.js 16's renamed middleware. Only sends visitors without a session cookie to sign-in, keeping where they were going. Not a security boundary.", "src/proxy.ts"],
+    pages: ["Pages (React Server Components)", "Each signed-in page reads the session inside a Suspense boundary via pageActor(), which applies the sign-in, two-factor and privacy-notice gates.", "src/app/(app) · (console) · (auth) · src/server/auth/page.ts"],
+    routes: ["Route handlers", "44 JSON endpoints. Each is wrapped by route(): fresh authentication with requireActor(), the error envelope, no-store caching and the device cookie.", "src/app/api/** · src/server/http.ts"],
+    auth: ["Better Auth", "Username (employee number) sign-in, TOTP two-factor, database sessions, rate limiting, per-account lockout and a hook that refuses deactivated accounts.", "src/server/auth/auth.ts"],
+    tokens: ["QR token service", "Signs and verifies HMAC-SHA256 tokens for 30-second windows with a 10-second overlap. Supports key rotation. Stores nothing per rotation.", "src/server/tokens.ts"],
+    services: ["Services and policies", "All business logic: attendance, sessions, temporary authority, exceptions, review, duty, admin and privacy. Permissions come from pure policy functions.", "src/server/services/** · src/server/policies.ts"],
+    authority: ["Authority check", "resolveAuthority() re-checks duty windows, temporary grants and manager scope on every token, scan and confirmation.", "src/server/authority.ts"],
+    audit: ["Audit and settings", "Every authority, review and configuration change is written to the append-only audit log. Settings are typed with code defaults.", "src/server/audit.ts · src/server/settings.ts"],
+    db: ["PostgreSQL", "The source of truth. Check constraints, partial unique indexes, append-only triggers and a restricted arnic_app role enforce integrity even if application code has a bug.", "src/server/db/schema.ts · drizzle/*.sql"],
+    maint: ["Daily maintenance", "Purges expired evidence (honouring review holds), flags long shifts, prunes rate limits and stale devices. Idempotent; correctness never depends on it.", "scripts/maintenance.ts"]
+  };
+  var arch = $("#diag-arch");
+  if (arch) {
+    var archPanel = $("#arch-panel");
+    selectable(arch, function (id) {
+      highlight(arch, id);
+      var a = ARCH[id];
+      panel(archPanel, a[0], a[1], "Code: " + a[2]);
+    });
+  }
+  });
+
+  /* ---------------- Temporary authority lifecycle ---------------- */
+  init("Temporary authority lifecycle", function () {
+  var TEMP = {
+    grant: ["Manager grants directly", "A manager for the workplace picks an on-site employee, a duration up to 4 hours and a reason. The grant is active immediately.", "Recorded: approver, reason, start and end, original Lead on Duty."],
+    req: ["Requested", "An eligible employee who is clocked in at the workplace asks, with a reason. It appears on the Lead on Duty's Verify screen and the managers' Temporary authority page.", "One pending or active grant per person."],
+    cancelled: ["Cancelled", "The requester withdrew the request before anyone decided.", "Audited."],
+    active: ["Active", "The grantee can start a session and verify others' clock-ins and clock-outs at that workplace. A lead approves the default 30 minutes; a manager can choose up to 4 hours.", "Each verified event copies the verifier, approver, original lead and authority window. They can't verify themselves or a Lead on Duty, approve requests, or decide reviews."],
+    rejected: ["Rejected", "The Lead on Duty or a manager declined, with a reason the requester can see.", "Audited."],
+    expired: ["Expired", "Authority ends automatically at its end time. No background job is needed: every request checks the time.", "Records already verified are unchanged."],
+    revoked: ["Revoked", "The approver, the original lead or a manager stopped it early, with a reason. Their open session ends and the QR code stops working immediately.", "Records already verified are unchanged."]
+  };
+  var temp = $("#diag-temp");
+  if (temp) {
+    var tempPanel = $("#temp-panel");
+    selectable(temp, function (id) {
+      highlight(temp, id);
+      var t = TEMP[id];
+      panel(tempPanel, t[0], t[1], t[2]);
+    });
+  }
+  });
+
+  /* ---------------- Who can verify ---------------- */
+  init("Who can verify", function () {
+  var SITUATIONS = {
+    lead: [["during", "During their duty"], ["grace", "Within 15 min before duty"], ["early", "More than 15 min before duty"], ["ended", "Duty ended after the session started"], ["cancelled", "Assignment cancelled"]],
+    temp: [["active", "Approved, within its time"], ["pending", "Still waiting for approval"], ["expired", "Expired after the session started"], ["revoked", "Revoked after the session started"]],
+    mgr: [["fresh", "Session under 12 hours old"], ["old", "Session over 12 hours old"]],
+    "mgr-other": [["n/a", "Any time"]],
+    "lead-off": [["n/a", "Any time"]],
+    emp: [["n/a", "Any time"]]
+  };
+  var av = $("#diag-authority");
+  if (av) {
+    var who = $("#av-who"), when = $("#av-when"), scanner = $("#av-scanner"), avPanel = $("#av-panel");
+    function fillSituations() {
+      when.innerHTML = "";
+      SITUATIONS[who.value].forEach(function (o) {
+        var opt = document.createElement("option");
+        opt.value = o[0]; opt.textContent = o[1];
+        when.appendChild(opt);
+      });
+      when.disabled = SITUATIONS[who.value].length === 1;
+    }
+    function evaluate() {
+      var w = who.value, t = when.value, sc = scanner.value;
+      var steps = [];
+      var start = { ok: true }, still = { ok: true };
+      if (w === "lead") {
+        if (t === "early" || t === "cancelled") start = { ok: false, code: "OUTSIDE_DUTY_WINDOW", why: t === "early" ? "Leads can start at most 15 minutes before their duty." : "A cancelled assignment gives no authority." };
+        if (t === "ended") still = { ok: false, code: "AUTHORITY_EXPIRED", why: "The duty window ended, so the code stopped working." };
+      } else if (w === "temp") {
+        if (t === "pending") start = { ok: false, code: "FORBIDDEN", why: "Temporary authority must be approved by the Lead on Duty or a manager first." };
+        if (t === "expired") still = { ok: false, code: "AUTHORITY_EXPIRED", why: "The grant's time ran out; no background job is needed for this." };
+        if (t === "revoked") still = { ok: false, code: "SESSION_INACTIVE", why: "Revoking ends the open session immediately." };
+      } else if (w === "mgr") {
+        if (t === "old") still = { ok: false, code: "AUTHORITY_EXPIRED", why: "Manager sessions last at most 12 hours." };
+      } else {
+        var reason = { "mgr-other": ["FORBIDDEN", "Managers can verify only at workplaces assigned to them."], "lead-off": ["OUTSIDE_DUTY_WINDOW", "Lead eligibility alone isn't enough; a duty assignment is needed."], emp: ["FORBIDDEN", "Only Leads on Duty, approved temporary verifiers and managers can verify."] }[w];
+        start = { ok: false, code: reason[0], why: reason[1] };
+      }
+      var notSelf = sc !== "self" ? { ok: true } : { ok: false, code: "SELF_VERIFY", why: "Nobody can verify their own attendance." };
+      var notTempLead = !(w === "temp" && sc === "lead") ? { ok: true } : { ok: false, code: "POLICY_DENIED", why: "A Lead on Duty must be verified by another lead or a manager." };
+      var checks = [["d1", start], ["d2", still], ["d3", notSelf], ["d4", notTempLead]];
+
+      $$(".d-box", av).forEach(function (b) { b.classList.remove("pass", "fail", "muted"); });
+      $$(".d-edge", av).forEach(function (e) { e.classList.remove("pass", "fail"); e.classList.add("dim"); });
+      var failed = null;
+      for (var i = 0; i < checks.length; i++) {
+        var id = checks[i][0], r = checks[i][1];
+        var box = $('.d-box[data-id="' + id + '"]', av);
+        if (r.ok) {
+          box.classList.add("pass");
+          var y = $('.d-edge[data-k="' + id + '-yes"]', av); y.classList.add("pass"); y.classList.remove("dim");
+        } else {
+          box.classList.add("fail");
+          var n = $('.d-edge[data-k="' + id + '-no"]', av); n.classList.add("fail"); n.classList.remove("dim");
+          var fx = $('.d-box[data-id="' + id + 'x"]', av); fx.classList.add("fail");
+          fx.querySelector("text.sub").textContent = r.code;
+          failed = r;
+          for (var j = i + 1; j < checks.length; j++) $('.d-box[data-id="' + checks[j][0] + '"]', av).classList.add("muted");
+          break;
+        }
+      }
+      $$('.d-box[data-id$="x"]', av).forEach(function (b) { if (!b.classList.contains("fail")) { b.classList.add("muted"); b.querySelector("text.sub").textContent = ""; } });
+      var ok = $('.d-box[data-id="ok"]', av);
+      if (failed) {
+        ok.classList.add("muted");
+        avPanel.innerHTML = '<span class="result bad">Refused: ' + failed.code + "</span><p>" + failed.why + "</p>";
+      } else {
+        ok.classList.add("pass");
+        avPanel.innerHTML = '<span class="result ok">Accepted</span><p>The scanner sees the confirm screen and has 90 seconds to confirm. The record will name this verifier and copy their authority.</p>';
+      }
+    }
+    who.addEventListener("change", function () { fillSituations(); evaluate(); });
+    when.addEventListener("change", evaluate);
+    scanner.addEventListener("change", evaluate);
+    fillSituations();
+    evaluate();
+  }
+  });
+
+  /* ---------------- Clock-in/out simulator ---------------- */
+  init("Clock-in/out simulator", function () {
+  var sim = $("#diag-state");
+  if (sim) {
+    var simPanel = $("#sim-panel"), simLog = $("#sim-log"), simClock = $("#sim-clock");
+    var START = 8 * 60;
+    var state, now, last, openSince, flagged;
+    function fmt(m) {
+      var day = Math.floor(m / 1440) + 1, mm = m % 1440;
+      return "Day " + day + ", " + String(Math.floor(mm / 60)).padStart(2, "0") + ":" + String(mm % 60).padStart(2, "0");
+    }
+    function show(nodeId, edgeKey) {
+      $$(".d-node", sim).forEach(function (n) { n.classList.toggle("active", n.getAttribute("data-id") === nodeId); });
+      $$(".d-edge", sim).forEach(function (e) {
+        var on = e.getAttribute("data-k") === edgeKey;
+        e.classList.toggle("active", on);
+        e.classList.toggle("dim", !!edgeKey && !on);
+      });
+    }
+    function log(text, badge, cls) {
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="when">' + fmt(now).replace("Day ", "D") + '</span><span class="badge ' + cls + '">' + badge + "</span><span>" + text + "</span>";
+      simLog.insertBefore(li, simLog.firstChild);
+    }
+    function say(result, cls, text) {
+      simPanel.innerHTML = '<span class="result ' + cls + '">' + result + "</span><p>" + text + "</p>";
+    }
+    function reset() {
+      state = "out"; now = START; last = null; openSince = null; flagged = false;
+      simLog.innerHTML = "";
+      simClock.textContent = fmt(now);
+      show("out", null);
+      say("Clocked out", "ok", "Try scanning to clock in, then scanning again straight away.");
+    }
+    function act(kind) {
+      var since = last ? now - last.at : Infinity;
+      if (kind === "wait1" || kind === "wait5" || kind === "wait17h") {
+        now += kind === "wait1" ? 1 : kind === "wait5" ? 5 : 17 * 60;
+        simClock.textContent = fmt(now);
+        if (state === "in" && now - openSince > 16 * 60 && !flagged) {
+          flagged = true;
+          show("flag", "long");
+          log("Daily job flags the open shift for review", "long_shift", "b-bad");
+          say("Flagged for review", "warn", "The shift has been open for more than 16 hours. Nothing is closed automatically; you'd see a prompt to request a correction.");
+        } else {
+          show(state, null);
+          say("Time passes", "ok", "The simulated clock is now " + fmt(now) + ".");
+        }
+        return;
+      }
+      if (kind === "reset") return reset();
+      var action = kind === "exception" ? "clock_out" : kind;
+      if (last && last.type === action && since < 2 && kind !== "exception") {
+        show(state, state === "in" ? "dup_in" : "refused");
+        log("Duplicate scan: no new record", "duplicate", "b-neutral");
+        return say("Already recorded", "ok", "Same action within 2 minutes: the server returns your existing record and adds nothing.");
+      }
+      if ((action === "clock_in" && state === "in") || (action === "clock_out" && state === "out")) {
+        show(state, "refused");
+        log("Refused (INVALID_STATE)", "refused", "b-bad");
+        return say("Refused: INVALID_STATE", "bad", action === "clock_in" ? "You're already clocked in." : "You're not clocked in.");
+      }
+      if (kind === "exception") {
+        state = "out";
+        show("out", "clock_out");
+        log("Exception clock-out, unverified", "unverified", "b-warn");
+        last = { type: "clock_out", at: now };
+        return say("Recorded, unverified", "warn", "Allowed only when no verifier is active at your workplace. A reason is required and a manager reviews it.");
+      }
+      var quick = last && last.type !== action && since < 2;
+      if (quick && !window.confirm((action === "clock_in" ? "You clocked out" : "You clocked in") + " less than 2 minutes ago. Continue?")) {
+        show(state, null);
+        return say("Not recorded", "warn", "You cancelled the quick-reversal confirmation.");
+      }
+      var longShift = action === "clock_out" && openSince !== null && now - openSince > 16 * 60;
+      state = action === "clock_in" ? "in" : "out";
+      if (action === "clock_in") { openSince = now; flagged = false; } else { openSince = null; }
+      last = { type: action, at: now };
+      show(state, action);
+      log((action === "clock_in" ? "Clock-in" : "Clock-out") + " at server time" + (quick ? " (quick reversal noted)" : "") + (longShift ? " (long shift flagged)" : ""), "verified", "b-ok");
+      say(action === "clock_in" ? "Clocked in" : "Clocked out", "ok",
+        (quick ? "Recorded after your extra confirmation, with an informational quick-reversal flag. " : "Recorded with the official server time and the verifier's name. ") +
+        (longShift ? "The shift lasted over 16 hours, so it's flagged for review." : ""));
+    }
+    $$("[data-sim]", sim).forEach(function (b) { b.addEventListener("click", function () { act(b.getAttribute("data-sim")); }); });
+    reset();
+  }
+  });
+
+  /* ---------------- QR timeline ---------------- */
+  init("QR timeline", function () {
+  var qr = $("#diag-qr");
+  if (qr) {
+    var svg = $("#qr-svg"), gen = $("#qr-gen"), scan = $("#qr-scan"), qrPanel = $("#qr-panel");
+    var X0 = 30, X1 = 680, MAX = 150, sx = function (t) { return X0 + (t / MAX) * (X1 - X0); };
+    function draw() {
+      var g = +gen.value, sc = +scan.value;
+      if (sc < g) { sc = g; scan.value = g; }
+      $("#qr-gen-val").textContent = g + " s";
+      $("#qr-scan-val").textContent = sc + " s";
+      var win = Math.floor(g / 30), until = (win + 1) * 30 + 10;
+      var cur = Math.floor(sc / 30), into = sc - cur * 30;
+      var accepted = cur === win || (cur === win + 1 && into <= 10);
+      var parts = [];
+      for (var k = 0; k * 30 < MAX; k++) {
+        var a = k * 30, b = Math.min(MAX, a + 30);
+        parts.push('<rect class="qr-win ' + (k % 2 ? "odd" : "even") + '" x="' + sx(a) + '" y="40" width="' + (sx(b) - sx(a)) + '" height="50"/>');
+        if (k > 0) parts.push('<rect class="qr-overlap" x="' + sx(a) + '" y="40" width="' + (sx(Math.min(b, a + 10)) - sx(a)) + '" height="50"/>');
+        parts.push('<text x="' + (sx(a) + 6) + '" y="56" class="sub">W' + k + "</text>");
+        parts.push('<text x="' + sx(a) + '" y="108" text-anchor="middle" class="sub">' + a + "s</text>");
+      }
+      parts.push('<text x="' + sx(MAX) + '" y="108" text-anchor="middle" class="sub">' + MAX + "s</text>");
+      parts.push('<rect class="qr-valid' + (accepted ? "" : " expired") + '" x="' + sx(g) + '" y="70" width="' + (sx(Math.min(until, MAX)) - sx(g)) + '" height="12" rx="6"/>');
+      parts.push('<line class="qr-gen" x1="' + sx(g) + '" y1="28" x2="' + sx(g) + '" y2="96"/>');
+      parts.push('<text x="' + sx(g) + '" y="22" text-anchor="middle" class="lbl">shown</text>');
+      parts.push('<line class="qr-marker" x1="' + sx(sc) + '" y1="34" x2="' + sx(sc) + '" y2="96"/>');
+      parts.push('<text x="' + sx(sc) + '" y="128" text-anchor="middle" class="lbl-strong">scanned</text>');
+      svg.innerHTML = parts.join("");
+      var why;
+      if (cur === win) why = "Scanned in the same 30-second window the code belongs to (W" + win + ").";
+      else if (accepted) why = "Scanned " + into + " s into the next window, within the 10-second overlap.";
+      else why = "The code belongs to W" + win + " and stopped working at " + until + " s. Scan the code on the screen now.";
+      qrPanel.innerHTML = (accepted ? '<span class="result ok">Accepted</span>' : '<span class="result bad">QR_EXPIRED</span>') +
+        "<p>" + why + " This code works from " + g + " s until " + until + " s (" + (until - g) + " s of life).</p>";
+    }
+    gen.addEventListener("input", draw);
+    scan.addEventListener("input", draw);
+    draw();
+  }
+  });
+
+  /* ---------------- Sequence stepper ---------------- */
+  init("Sequence stepper", function () {
+  var SEQ = [
+    ["Verifier asks for the current code", "The QR screen calls GET /api/sessions/:id/qr. The server re-checks the verifier's authority and signs a token for the current 30-second window.", "Nothing is written to the database for a new code."],
+    ["Server returns the scan link", "Response: { url, expiresIn, serverTime }. The screen draws the QR code and schedules the next request for when this one expires, so the phone's clock doesn't matter.", "The QR is always black on white for reliable scanning."],
+    ["Employee scans with the camera", "The camera app opens APP_URL/scan?t=…. The page removes the token from the address bar and sends it to POST /api/scan. Signed-out users sign in first and come back.", "No app install, no scanner library."],
+    ["Server validates and logs", "Rate limits → token signature and window → session exists → resolveAuthority() → canVerify() (not self; a temporary verifier can't verify a Lead on Duty). Every outcome, accepted or rejected, goes into scan_attempts.", "Rejections appear on the verifier's Attention tab."],
+    ["Employee sees the confirm screen", "The screen shows the verifier's name, photo and badge, the action (clock in or out), and a 90-second countdown. Location is requested once.", "Only a hash of the single-use nonce is stored."],
+    ["Employee confirms", "POST /api/attendance/confirm { nonce, action, location?, acknowledgeQuickReversal? }.", "Double taps are ignored; retries are idempotent."],
+    ["One transaction writes the record", "Nonce check → lock the employee's row → re-check authority and policy → duplicate cooldown → clock-in/out order → quick-reversal acknowledgement → insert the event at the database's now() with a copy of the verifier's authority → evidence → flags.", "Triggers make the event row impossible to update or delete later."],
+    ["Employee sees the result", "A full-screen confirmation with the official server time, who verified it and a reference number. Any review flags (for example no GPS) are explained.", "Announced to screen readers."],
+    ["Verifier's roster updates", "The roster polls every 5 seconds and shows the new entry: name, IN/OUT, time, inside/outside. Never coordinates.", "New entries are announced to screen readers."]
+  ];
+  var seq = $("#diag-seq");
+  if (seq) {
+    var msgs = $$(".d-msg", seq), seqPanel = $("#seq-panel"), count = $("#seq-count"), playBtn = $("#seq-play");
+    var cur = 0, timer = null;
+    function go(i) {
+      cur = Math.max(0, Math.min(SEQ.length - 1, i));
+      msgs.forEach(function (m, k) {
+        m.classList.toggle("active", k === cur);
+        m.classList.toggle("done", k < cur);
+        m.querySelector(".d-edge").classList.toggle("active", k === cur);
+        m.querySelector(".d-edge").classList.toggle("dim", k > cur);
+        m.setAttribute("aria-current", k === cur ? "step" : "false");
+      });
+      count.textContent = "Step " + (cur + 1) + " of " + SEQ.length;
+      var st = SEQ[cur];
+      panel(seqPanel, (cur + 1) + ". " + st[0], st[1], st[2]);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ Play"; } }
+    msgs.forEach(function (m, k) {
+      m.setAttribute("tabindex", "0");
+      m.setAttribute("role", "button");
+      m.addEventListener("click", function () { stop(); go(k); });
+      m.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stop(); go(k); } });
+    });
+    $("#seq-prev").addEventListener("click", function () { stop(); go(cur - 1); });
+    $("#seq-next").addEventListener("click", function () { stop(); go(cur + 1); });
+    playBtn.addEventListener("click", function () {
+      if (timer) return stop();
+      if (cur === SEQ.length - 1) go(0);
+      playBtn.textContent = "❚❚ Pause";
+      timer = setInterval(function () {
+        if (cur >= SEQ.length - 1) return stop();
+        go(cur + 1);
+      }, 2200);
+    });
+    go(0);
+  }
+  });
+
+})();
+</script>
+</body>
+</html>
