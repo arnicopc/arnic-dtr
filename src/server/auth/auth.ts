@@ -9,6 +9,15 @@ import { account, session, twoFactor as twoFactorTable, user, verification } fro
 import { countRecent, hitRateLimit, clearKey } from "../rate-limit";
 import { getSettings } from "../settings";
 import { dbNow } from "../clock";
+import { randomToken, sha256 } from "../crypto";
+import {
+  checkRegistration,
+  DEVICE_COOKIE,
+  DEVICE_COOKIE_MAX_AGE_S,
+  deviceCookieSecure,
+  isDeviceToken,
+} from "../devices";
+import { safeErrorSummary } from "../errors";
 
 export const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,32}$/;
 
@@ -17,6 +26,49 @@ const signInFailureKey = (name: string) => `signin-fail:${name.trim().toLowerCas
 function usernameFromBody(body: unknown): string | null {
   const value = (body as { username?: unknown } | undefined)?.username;
   return typeof value === "string" && value.trim() ? value : null;
+}
+
+/** Endpoints where a completed sign-in creates the session (with or without two-factor). */
+const SESSION_CREATING_PATHS = new Set([
+  "/sign-in/username",
+  "/two-factor/verify-totp",
+  "/two-factor/verify-backup-code",
+  "/two-factor/verify-otp",
+]);
+
+type HookCtx = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
+
+/**
+ * Registers the phone on the employee's first sign-in (BR-63). Sets the device cookie first if the phone
+ * has none yet. Never fails the sign-in: scans and exceptions register the phone too.
+ */
+async function registerPhoneAtSignIn(ctx: HookCtx, u: { id: string; role?: unknown }) {
+  try {
+    let token = ctx.getCookie(DEVICE_COOKIE);
+    if (!isDeviceToken(token)) {
+      token = randomToken();
+      ctx.setCookie(DEVICE_COOKIE, token, {
+        path: "/",
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: DEVICE_COOKIE_MAX_AGE_S,
+        secure: deviceCookieSecure(),
+      });
+    }
+    const deviceToken = token;
+    const userAgent = ctx.headers?.get("user-agent")?.slice(0, 400) ?? null;
+    await db.transaction(async (tx) =>
+      checkRegistration(tx, {
+        userId: u.id,
+        tokenHash: sha256(deviceToken),
+        userAgent,
+        now: await dbNow(tx),
+        actor: { id: u.id, role: typeof u.role === "string" ? u.role : "employee" },
+      }),
+    );
+  } catch (err) {
+    console.error("Phone registration at sign-in failed", safeErrorSummary(err));
+  }
 }
 
 export const auth = betterAuth({
@@ -89,14 +141,20 @@ export const auth = betterAuth({
       }
     }),
     after: createAuthMiddleware(async (ctx) => {
-      if (ctx.path !== "/sign-in/username") return;
-      const name = usernameFromBody(ctx.body);
-      if (!name) return;
-      const returned = ctx.context.returned;
-      if (isAPIError(returned)) {
-        await hitRateLimit(db, signInFailureKey(name), Number.MAX_SAFE_INTEGER, 60, await dbNow(db));
-      } else {
-        await clearKey(db, signInFailureKey(name));
+      if (ctx.path === "/sign-in/username") {
+        const name = usernameFromBody(ctx.body);
+        if (name) {
+          const returned = ctx.context.returned;
+          if (isAPIError(returned)) {
+            await hitRateLimit(db, signInFailureKey(name), Number.MAX_SAFE_INTEGER, 60, await dbNow(db));
+          } else {
+            await clearKey(db, signInFailureKey(name));
+          }
+        }
+      }
+      const created = ctx.context.newSession;
+      if (created && SESSION_CREATING_PATHS.has(ctx.path)) {
+        await registerPhoneAtSignIn(ctx, created.user);
       }
     }),
   },

@@ -16,6 +16,7 @@ import { ThemeSegmented } from "@/components/theme-toggle";
 import { PersonAvatar } from "@/components/person-avatar";
 import { pageActor } from "@/server/auth/page";
 import { consoleHome } from "@/server/policies";
+import { MyPhoneCard } from "@/components/phone-status";
 import { SignOut } from "./sign-out";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -71,6 +72,13 @@ async function Content() {
             <ReceiptText aria-hidden className="size-4" /> My payslips
           </Link>
         </div>
+      </section>
+
+      <section aria-labelledby="my-phone" className="grid gap-2">
+        <h2 id="my-phone" className="px-1 text-sm font-semibold">
+          Your phone
+        </h2>
+        <MyPhoneCard />
       </section>
 
       <section aria-labelledby="appearance" className="grid gap-2">

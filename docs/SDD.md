@@ -91,7 +91,7 @@ Three ideas run through the design:
 - Single web application, PostgreSQL, TypeScript.
 - QR refreshes every 30 seconds, with a 10-second overlap at rotation.
 - Geofence: 100 m by default, configurable per workplace. Being outside or having no GPS is accepted and flagged, never rejected.
-- Device information is recorded but not enforced. Unusual device activity is flagged.
+- Each employee has one registered phone, registered automatically on first use. Attendance from any other phone is recorded and flagged, never refused. Changing phones needs a manager's approval (D-40).
 - Temporary verifier authority and an exception clock-out workflow (section 2.2).
 - A lead's attendance must be verified by another LOD or a manager.
 - A dedicated Manager role. Same-team approvals are allowed. Managers can't approve their own corrections.
@@ -151,7 +151,8 @@ Three ideas run through the design:
 
 - **BR-60** Each workplace has a geofence radius (`geofence_radius_m`, default 100). A location outside it or no location never blocks an action. It sets `geo_status` and raises a flag.
 - **BR-61** The verifier's location is checked when a session starts. A verifier outside the geofence raises a session-level `verifier_outside_geofence` flag.
-- **BR-62** A device ID (a random, long-lived, httpOnly cookie) is recorded on every scan and exception. Employees can use any device. A device used by more than one account in a session or a day raises `shared_device`. A new device during a session raises `new_device`.
+- **BR-62** A device ID (a random, long-lived, httpOnly cookie) is recorded on every scan and exception. Employees can use any device. A device used by more than one account in a session or a day raises `shared_device`. A device that isn't the employee's registered phone raises `unregistered_device` (BR-63). `new_device` is no longer raised (amended by D-40).
+- **BR-63** Each employee has at most one registered phone, and a phone is registered to at most one employee. The first phone an employee signs in or records attendance on is registered automatically, unless it is registered to someone else. Attendance from another phone is recorded and flagged `unregistered_device`, with a note saying whether the phone is unknown or registered to another employee. To change phones the employee requests it from the new phone and a person with `devices.approve` for their home workplace approves or rejects (reason required). That person can also remove a registration (reason required), after which the next phone used is registered automatically. Nobody decides or removes their own, superusers included. All of it is audited. The phone is identified by the device cookie, so another browser, a private window, cleared data or an iPhone home-screen app counts as another phone.
 
 #### Records, review and audit
 
@@ -187,7 +188,7 @@ Three ideas run through the design:
 | D-01 | Technology stack | Approved | Single Next.js app in TypeScript, PostgreSQL (section 4) |
 | D-02 | QR refresh | Approved | 30-second windows with a 10-second overlap; validated on the server |
 | D-03 | Geofence | Approved | 100 m default, set per workplace; accept and flag |
-| D-04 | Device binding | Approved | Record and flag only; not enforced |
+| D-04 | Device binding | Superseded by D-40 | Record and flag only; not enforced |
 | D-05 | No lead available | Approved | Temporary verifier authority, plus exception clock-out with manager review |
 | D-06 | Lead's own attendance | Approved | Another LOD or a manager verifies it |
 | D-07 | Corrections and flags | Approved | Dedicated Manager role; same-team allowed; no self-approval |
@@ -214,6 +215,7 @@ Three ideas run through the design:
 | D-37 | 13th month and tax | Built 2026-11-06 | 13th-month runs withhold nothing; the excess over ₱90,000 is taxed in December's annualisation, so release the 13th month first |
 | D-38 | Parallel run | Built 2026-11-06 | Each run can be compared with the old system's payroll CSV; differences are listed per employee and nothing is saved |
 | D-39 | Unworked regular holidays | Added 2026-11-06 at the owner's request | Setting *Pay unworked regular holidays* (default on, as Article 94 of the Labor Code requires). Off pays regular holidays only to those who work them; only appropriate if the business is exempt (for example a retail or service business regularly employing fewer than 10 workers). Accountant to confirm |
+| D-40 | Registered phones | Approved 2026-11-30 by the owner | One registered phone per employee, registered automatically on first use; other phones are allowed but flagged `unregistered_device`; replacement needs approval by someone with the new `devices.approve` permission (in the Manager preset). Passkeys deferred. See OpenSpec change `registered-devices`. Supersedes D-04 |
 | D-23 | Payroll placement | Approved 2026-11-06 | A section of this app and database, not a separate site |
 | D-24 | Source of paid time | Approved 2026-11-06 | Only effective attendance, schedules and approved overtime or rest-day requests; nobody types hours |
 | D-25 | Payroll controls | Approved 2026-11-06 | Preparer ≠ approver; released payslips locked by trigger; later changes become retroactive adjustments |
@@ -317,6 +319,8 @@ docs/SDD.md
 | Approve correction, resolve flag | — | ✗ | ✗ | ✓ not own (BR-73) | — |
 | Manage duty assignments | — | — | — | ✓ within scope | — |
 | View evidence (GPS, IP, device) | own | — | — | ✓ within scope, audited | — |
+| Request a phone change | ✓ own | ✓ own | ✓ own | ✓ own | — |
+| Approve phone changes, remove a registration (`devices.approve`) | — | — | — | ✓ within scope, not own | — |
 | Users, workplaces, settings, notices | — | — | — | — | ✓ |
 | Update or delete attendance events | **nobody** | **nobody** | **nobody** | **nobody** | **nobody** |
 
@@ -460,6 +464,16 @@ verification_sessions(id, verifier_id fk, workplace_id fk,
 devices(id, user_id fk, device_token_hash, user_agent null, first_seen, last_seen,
   UNIQUE (user_id, device_token_hash))
 
+-- registered phones (D-40); user_agent purged after retention once ended or decided
+device_registrations(id, user_id fk, device_token_hash, user_agent null,
+  source enum(first_use, approved_request), request_id fk null, registered_at,
+  ended_at null, ended_reason enum(replaced, removed) null, ended_by fk null, ended_note null,
+  UNIQUE (user_id) WHERE ended_at IS NULL, UNIQUE (device_token_hash) WHERE ended_at IS NULL)
+device_change_requests(id, user_id fk, device_token_hash, user_agent null, reason null,
+  status enum(pending, approved, rejected, cancelled), requested_at,
+  decided_by fk null, decided_at null, decision_reason null,
+  UNIQUE (user_id) WHERE status = 'pending')
+
 scan_attempts(id, employee_id fk, session_id fk null, token_window bigint null,
   result enum(accepted, expired, invalid_signature, session_inactive, self_verify,
               policy_denied, duplicate, rate_limited),
@@ -505,7 +519,8 @@ attendance_evidence(event_id pk fk, latitude null, longitude null, accuracy_m nu
 attendance_flags(id, employee_id fk, event_id fk null, session_id fk null,
   type enum(outside_geofence, gps_unavailable, shared_device, new_device,
             exception_clock_out, exception_clock_in, long_shift, quick_reversal,
-            lead_flag, verifier_outside_geofence, exception_duty, temp_verifier_event),
+            lead_flag, verifier_outside_geofence, exception_duty, temp_verifier_event,
+            unregistered_device),
   origin enum(system, verifier, manager), raised_by fk null, note null,
   status enum(open, upheld, dismissed) default 'open',
   resolved_by fk null, resolved_at null, resolution_reason null, created_at,
@@ -719,7 +734,7 @@ Applied in this order on confirm (and on the exception and correction paths wher
 7. State: clock-in needs no open shift; clock-out needs an open shift → otherwise `INVALID_STATE`.
 8. Opposite action within `cooldown_s` → needs `acknowledgeQuickReversal`; flag `quick_reversal`.
 9. Compute the geofence: distance to the workplace, `geo_status`, distance band (≤100 m, 100–500 m, >500 m, unknown). Flag `outside_geofence` or `gps_unavailable`.
-10. Device checks: flag `shared_device` or `new_device`.
+10. Device checks: register the phone if the employee has none (BR-63); otherwise flag `unregistered_device` if it isn't their registered phone; flag `shared_device`.
 11. Insert the event with `effective_at = recorded_at = now()` and copied authority details; insert evidence, flags and audit entry.
 12. If this clock-out closes a shift longer than `max_open_shift_h`, flag `long_shift`.
 13. Events verified by a temporary verifier get a `temp_verifier_event` flag (informational, for the report). Events from exception duty get `exception_duty`.
@@ -843,7 +858,7 @@ Users (roles, eligibility flags, photo); workplaces (map pin, radius, timezone);
 
 **Deferred:**
 - Hash-chained audit log
-- Enforced device binding
+- Passkeys (Face ID or fingerprint) on registered phones (D-40 covers registration without them)
 - Flags for reciprocal verification and frequent exception use
 - Two-factor for ordinary employees
 - In-app QR scanner
@@ -936,6 +951,7 @@ Every endpoint is called by every role and state: lead outside the window, ended
 | v3.3 | 2026-11-06 | Payroll phase 3 built: configurable pay schedule with transition periods and pay-date changes, payroll runs (draft, computed, submitted, approved, released) with blocking issues, two-person approval, change detection and database locks, payslip calculation (premiums, contributions split or settled, withholding and year-end tax), retroactive differences, loans and adjustments, 13th-month runs, year-to-date totals, payslips for employees with print/PDF, payslips in the personal data export. |
 | v3.4 | 2026-11-06 | Payroll phase 4 built: payroll register, monthly contributions and withholding-tax reports (full numbers audited on download), leave balances CSV, comparison with the old system for the parallel run, payslip screenshot tests, a full-period test from QR scans to the released payslip, payroll chapters in the user manual, and the payroll sections of the privacy notice draft for DPO review (D-33 to D-38, section 19.5). |
 | v3.5 | 2026-11-18 | Hosting decided (D-19): Render, Singapore region, about $14 a month; step-by-step setup added to `docs/DEPLOYMENT.md`. Next.js updated from 16.4.4 to 16.4.6 for a published security advisory, with `experimental.agentUpgrade: "security"` in `next.config.ts`. |
+| v3.6 | 2026-11-30 | Registered phones (D-40, BR-62 amended, BR-63, OpenSpec change `registered-devices`): one phone per employee registered on first use, `unregistered_device` flag instead of `new_device`, manager-approved replacement with the `devices.approve` permission, tables `device_registrations` and `device_change_requests`. |
 
 ---
 

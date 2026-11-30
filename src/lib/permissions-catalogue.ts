@@ -24,6 +24,12 @@ export const PERMISSIONS = {
     group: "Decisions",
     orgWide: false,
   },
+  "devices.approve": {
+    label: "Approve phone changes",
+    help: "See employees' registered phones, approve or reject requests to use a new phone, and remove a registration.",
+    group: "Decisions",
+    orgWide: false,
+  },
   "duty.manage": {
     label: "Manage duty schedule",
     help: "Create and cancel duty assignments, including exceptions.",
@@ -137,6 +143,7 @@ export const PRESETS = {
       "flags.decide",
       "corrections.decide",
       "evidence.view",
+      "devices.approve",
       "duty.manage",
       "temp.manage",
       "sessions.verify",

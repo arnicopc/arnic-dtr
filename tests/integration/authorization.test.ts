@@ -16,6 +16,12 @@ import {
   viewEvidence,
 } from "@/server/services/review";
 import { startSession } from "@/server/services/sessions";
+import {
+  decidePhoneRequest,
+  listPhoneRequests,
+  removePhoneRegistration,
+  requestPhoneChange,
+} from "@/server/services/device-registrations";
 import { sessionRoster } from "@/server/services/views";
 import {
   at,
@@ -84,7 +90,7 @@ type RoleLabel = (typeof ROLES)[number];
 
 async function cast() {
   const s = await scenario();
-  const employee = await makeUser({ name: "Employee" });
+  const employee = await makeUser({ name: "Employee", homeWorkplaceId: s.workplace.id });
   const offDutyLead = await makeUser({ isLeadEligible: true, name: "Off-duty lead" });
   const outsideManager = await makeManager([]);
   const admin = await makeAdmin();
@@ -206,6 +212,27 @@ const ops: {
       "off-duty lead": "OUTSIDE_DUTY_WINDOW",
       superuser: "ok",
     },
+  },
+  {
+    name: "list phone requests",
+    run: (c) => listPhoneRequests(c),
+    expect: { "manager in scope": "ok", superuser: "ok" },
+  },
+  {
+    name: "decide phone request",
+    run: async (c, x) => {
+      const { requestId } = await requestPhoneChange(
+        ctx(x.employee, at(100), { deviceToken: `new-phone-${x.employee.id}-padding-to-32` }),
+        { reason: "New phone" },
+      );
+      return decidePhoneRequest(c, requestId!, { decision: "approve" });
+    },
+    expect: { "manager in scope": "ok", employee: "SELF_APPROVAL", superuser: "ok" },
+  },
+  {
+    name: "remove registered phone",
+    run: (c, x) => removePhoneRegistration(c, x.employee.id, { reason: "Lost phone" }),
+    expect: { "manager in scope": "ok", employee: "SELF_APPROVAL", superuser: "ok" },
   },
 ];
 

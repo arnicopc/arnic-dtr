@@ -41,6 +41,12 @@ code, kbd, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, mon
 code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 5px; }
 pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
 pre code { background: none; padding: 0; }
+.code-wrap { position: relative; }
+.code-wrap pre { padding-right: 84px; }
+.copy-btn { position: absolute; top: 8px; right: 8px; font: inherit; font-size: 0.78rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; opacity: 0.85; }
+.copy-btn:hover, .copy-btn:focus-visible { opacity: 1; border-color: var(--primary); }
+.copy-btn.copied { color: var(--ok); border-color: var(--ok); }
+@media print { .copy-btn { display: none !important; } .code-wrap pre { padding-right: 16px; } }
 kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 0 0.35em; background: var(--surface); }
 .skip { position: absolute; left: -999px; top: 8px; background: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 10; }
 .skip:focus { left: 8px; }
@@ -244,6 +250,7 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
         <li><a href="#my-schedule">Your schedule and leave</a></li>
         <li><a href="#overtime-request">Asking for overtime</a></li>
         <li><a href="#payslips">Your payslips</a></li>
+        <li><a href="#my-phone">Your registered phone</a></li>
       </ul>
     </li>
     <li><a href="#leads">Leads on Duty</a></li>
@@ -281,6 +288,7 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
     <li><a href="#dev-setup">Local development</a></li>
     <li><a href="#testing">Testing</a></li>
     <li><a href="#deployment">Deployment and operations</a></li>
+    <li><a href="#free-deploy">Free setup for a small team</a></li>
   </ul>
   <h2>Appendix</h2>
   <ul>
@@ -302,7 +310,7 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
     <li><a href="#overview">Overview</a> · <a href="#quick-start">Quick start</a> · <a href="#concepts">Key ideas</a></li>
     <li><a href="#employees">Employees</a> · <a href="#leads">Leads</a> · <a href="#temp-verifiers">Temporary verifiers</a> · <a href="#managers">Managers</a> · <a href="#payroll">Payroll</a> · <a href="#admins">Superusers &amp; admins</a></li>
     <li><a href="#rules">Rules</a> · <a href="#badges">Badges</a> · <a href="#troubleshooting">Troubleshooting</a> · <a href="#privacy">Privacy</a></li>
-    <li><a href="#architecture">Architecture</a> · <a href="#data-model">Data model</a> · <a href="#api">API</a> · <a href="#settings-ref">Settings</a> · <a href="#dev-setup">Development</a> · <a href="#testing">Testing</a> · <a href="#deployment">Deployment</a></li>
+    <li><a href="#architecture">Architecture</a> · <a href="#data-model">Data model</a> · <a href="#api">API</a> · <a href="#settings-ref">Settings</a> · <a href="#dev-setup">Development</a> · <a href="#testing">Testing</a> · <a href="#deployment">Deployment</a> · <a href="#free-deploy">Free setup</a></li>
     <li><a href="#glossary">Glossary</a> · <a href="#limitations">Limitations</a></li>
   </ul>
 </details>
@@ -312,7 +320,7 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
   <p>Arnic DTR is an online Daily Time Record. Attendance is verified on site: a Lead on Duty shows a QR code on their phone, and employees scan it with their own phones to clock in or out. Every record uses the server's time, names who verified it, and can never be edited, only corrected by adding new records.</p>
   <div class="meta">
     <span class="chip">Version 2.0 (with payroll)</span>
-    <span class="chip">Updated 4 November 2026</span>
+    <span class="chip">Updated 30 November 2026</span>
     <span class="chip">User guide · Admin guide · Technical manual</span>
   </div>
 </header>
@@ -473,6 +481,21 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
     <li><strong>Sign out.</strong></li>
   </ul>
 
+  <h3 id="my-phone">Your registered phone</h3>
+  <p>Each employee has one <strong>registered phone</strong>. The first phone you sign in or record attendance on becomes your registered phone automatically. You never need to do anything for it.</p>
+  <ul>
+    <li><strong>Use the same browser on the same phone.</strong> The app recognises your phone by its browser. Another browser, a private window, clearing your browser data, or (on iPhone) switching between Safari and an app added to the home screen counts as a different phone.</li>
+    <li><strong>On another phone</strong> you'll see <em>“This isn't your registered phone. Attendance recorded here will be flagged for review.”</em> You can still clock in and out; the record just gets a flag for your manager to check.</li>
+    <li><strong>A phone registered to a colleague</strong> can't become yours. Use your own phone.</li>
+  </ul>
+  <p><strong>Changing phones</strong> (new, broken or lost phone):</p>
+  <ol class="steps">
+    <li>Sign in on the new phone. You'll see the banner above.</li>
+    <li>Tap <strong>Use this phone instead</strong>, add a reason if you like, and tap <strong>Send request</strong>.</li>
+    <li>Your manager approves it. From then on the new phone is your registered phone and the old one isn't.</li>
+  </ol>
+  <p>See your registered phone, a waiting request (which you can cancel) and the last decision under <strong>Profile → Your phone</strong>. If you've lost your phone, tell your manager: they can remove the registration so your next phone registers automatically.</p>
+
   <h3 id="timesheet">Your timesheet</h3>
   <p><strong>Profile → My timesheet</strong>, or the <em>This pay period</em> card on the home screen. Each day shows your schedule, your scans, and what counts: worked time, <em>Late</em>, <em>Undertime</em>, <em>Overtime</em>, <em>Night</em>, <em>Absent</em>, <em>Holiday</em> and <em>Leave</em>. Figures are provisional until payroll is released.</p>
   <ul>
@@ -616,6 +639,15 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
     <li><strong>Revoke</strong> active authority at any time.</li>
   </ul>
 
+  <h3 id="phone-requests">Phone requests</h3>
+  <p>Open <strong>Phone requests</strong> (needs the <em>Approve phone changes</em> permission, part of the Manager preset). You only see employees whose home workplace is in your scope.</p>
+  <ol class="steps">
+    <li><strong>Waiting</strong> lists employees asking to use a new phone, with the new phone, their current phone and their reason, oldest first.</li>
+    <li>Tap <strong>Approve</strong> to make the new phone their registered phone (their old phone stops being registered), or <strong>Reject</strong> with a reason. The employee sees the decision on their profile.</li>
+    <li><strong>Registered phones</strong> lists everyone in your scope with their phone. Tap <strong>Details</strong> for the history, and <strong>Remove registration</strong> (reason required) when a phone is lost: their next phone then registers automatically.</li>
+  </ol>
+  <p>You can't decide or remove your own; another manager must. Attendance from an unregistered phone shows as a <em>Not their registered phone</em> flag in <strong>Flags</strong>: it's usually a new phone or another browser, so check whether a phone request is waiting before deciding.</p>
+
   <h3>Temporary verifier report</h3>
   <p>Every clock-in and clock-out verified under temporary authority, with the verifier, approver, original lead and authority window. Choose today, 7, 30 or 90 days.</p>
 
@@ -707,7 +739,7 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
     <li>Open <strong>Users</strong>, click the person (or <strong>Open details</strong>), then the <strong>Access</strong> tab.</li>
     <li>Click a preset or tick individual permissions:
       <ul>
-        <li><strong>Manager preset:</strong> view, decide flags and corrections, view evidence, manage duty and temporary authority, verify attendance.</li>
+        <li><strong>Manager preset:</strong> view, decide flags and corrections, view evidence, approve phone changes, manage duty and temporary authority, verify attendance. Managers given the preset before 30 November 2026 don't have <em>Approve phone changes</em>: tick it for them, or apply the preset again.</li>
         <li><strong>Executive preset:</strong> view every oversight page, decide nothing.</li>
         <li><strong>Administrator preset:</strong> manage users, workplaces, settings and privacy notices.</li>
       </ul>
@@ -727,6 +759,7 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
       <tr><td>Decide flags</td><td>Raise flags and uphold or dismiss them</td></tr>
       <tr><td>Decide corrections</td><td>Approve or reject correction requests</td></tr>
       <tr><td>View evidence</td><td>Open exact location, IP and device details (every view is audited)</td></tr>
+      <tr><td>Approve phone changes</td><td>See employees' registered phones, approve or reject requests to use a new phone, and remove a registration</td></tr>
       <tr><td>Manage duty schedule</td><td>Create and cancel duty assignments, including exceptions</td></tr>
       <tr><td>Manage temporary authority</td><td>Approve, reject, grant and revoke temporary verifiers</td></tr>
       <tr><td>Verify attendance</td><td>Start a verification session and show a QR code at any time</td></tr>
@@ -822,7 +855,8 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
       <tr><td>Outside geofence</td><td>Location was outside the workplace radius</td><td>Yes</td></tr>
       <tr><td>No GPS</td><td>Location wasn't available or was refused</td><td>Yes</td></tr>
       <tr><td>Shared device</td><td>The same phone recorded attendance for another account that day (both are flagged)</td><td>Yes</td></tr>
-      <tr><td>New device</td><td>A phone was used by this person for the first time</td><td>No (informational)</td></tr>
+      <tr><td>Not their registered phone</td><td>Recorded on a phone that isn't the employee's registered phone. The note says whether the phone is unknown or registered to another employee</td><td>Yes</td></tr>
+      <tr><td>New device</td><td>Older records only: a phone was used by this person for the first time. No longer raised</td><td>No (informational)</td></tr>
       <tr><td>Exception clock-out / clock-in</td><td>Recorded without a verifier</td><td>Yes</td></tr>
       <tr><td>Long shift</td><td>Open more than 16 hours</td><td>Yes</td></tr>
       <tr><td>Quick reversal</td><td>Opposite action within 2 minutes</td><td>No (informational)</td></tr>
@@ -1159,7 +1193,7 @@ npm run dev                 # http://localhost:3000</code></pre>
   <div class="part-label">Technical manual</div>
   <h2 id="dep-h">Deployment and operations</h2>
   <p>Full details are in <code>docs/DEPLOYMENT.md</code>. In short:</p>
-  <div class="callout note"><strong>Where it runs</strong>Production is hosted on Render, in the Singapore region: a Starter web service for the app, a Basic-256mb Postgres database, and a cron job for the daily maintenance, about $14 a month in total. There is no server to install or patch. Pushing to the main branch builds the app, applies migrations, and switches over; if a migration fails, the old version keeps running. The step-by-step setup is in the &ldquo;Chosen host&rdquo; section of <code>docs/DEPLOYMENT.md</code>.</div>
+  <div class="callout note"><strong>Where it runs</strong>Production is hosted on Render, in the Singapore region: a Starter web service for the app, a Basic-256mb Postgres database, and a cron job for the daily maintenance, about $14 a month in total. There is no server to install or patch. Pushing to the main branch builds the app, applies migrations, and switches over; if a migration fails, the old version keeps running. The step-by-step setup is in the &ldquo;Chosen host&rdquo; section of <code>docs/DEPLOYMENT.md</code>. For a small team at no cost, see <a href="#free-deploy">Free setup for a small team</a>.</div>
   <ol class="steps">
     <li><strong>Database roles:</strong> an owner login for migrations and a runtime login that is a member of <code>arnic_app</code>.</li>
     <li><strong>Environment:</strong> <code>DATABASE_URL</code> (runtime), <code>DATABASE_URL_MIGRATOR</code> (owner), <code>APP_URL</code> and <code>BETTER_AUTH_URL</code> (HTTPS), <code>BETTER_AUTH_SECRET</code>, <code>QR_SECRETS</code>, <code>PAYROLL_DATA_KEYS</code> (keep an offline copy), seed admin variables.</li>
@@ -1171,6 +1205,152 @@ npm run dev                 # http://localhost:3000</code></pre>
   <p>Set <code>QR_SECRETS=k2:new-secret,k1:old-secret</code> (first key signs, all verify), deploy, and remove <code>k1</code> after a day. Codes live at most 40 seconds.</p>
   <h4>Upgrades and rollback</h4>
   <p><code>npm ci &amp;&amp; npm run db:migrate &amp;&amp; npm run build &amp;&amp; npm start</code>. Migrations are additive; roll back by redeploying the previous build. On Render this happens on every push to the main branch, and <em>Events → Rollback</em> returns to an earlier deploy.</p>
+</section>
+
+<section class="part" id="free-deploy" aria-labelledby="free-h">
+  <div class="part-label">Technical manual</div>
+  <h2 id="free-h">Free setup for a small team</h2>
+  <p>For a small team (up to about 10 employees) the app can run at no cost: <strong>Render</strong> runs the app, <strong>Neon</strong> holds the database, and you run the one-time database steps from your own laptop. It takes about 30–45 minutes.</p>
+  <div class="callout warn"><strong>What the free tier changes</strong>Render's free web services have no pre-deploy command and no Shell tab, so migrations run as part of the build and the first admin is seeded from your computer. A free service also sleeps after 15 minutes with no visitors: the Lead on Duty should open the QR page first each morning and wait about a minute for it to wake. Upgrading the web service to Starter (about $7 a month) removes the wait; nothing else changes.</div>
+
+  <h3 id="free-github">1. Push the code to GitHub</h3>
+  <p><code>.gitignore</code> already excludes <code>.env</code>, so secrets aren't uploaded. Also exclude <code>.claude/</code>, which can hold local settings.</p>
+<pre tabindex="0"><code>cd ~/Desktop/arnic-dtr
+echo ".claude/" &gt;&gt; .gitignore
+git add -A
+git status          # check that .env and .claude/ are NOT listed
+git commit -m "Initial commit"</code></pre>
+  <p>Create an empty <strong>private</strong> repository on github.com (no README), then:</p>
+<pre tabindex="0"><code>git remote add origin https://github.com/&lt;you&gt;/arnic-dtr.git
+git push -u origin main</code></pre>
+  <h4>If the push says &ldquo;Password authentication is not supported&rdquo;</h4>
+  <p>GitHub doesn't accept account passwords for <code>git push</code>. Sign in with the GitHub CLI:</p>
+<pre tabindex="0"><code>brew install gh
+gh auth login       # GitHub.com → HTTPS → Yes → Login with a web browser</code></pre>
+  <p>Then clear the failed password your Mac saved, and push again:</p>
+<pre tabindex="0"><code>printf "protocol=https\nhost=github.com\n\n" | git credential-osxkeychain erase
+gh auth setup-git
+git push -u origin main</code></pre>
+  <p>Alternatively, use a personal access token: on github.com open <em>Settings → Developer settings → Personal access tokens → Fine-grained tokens</em>, give it access to only this repository with <em>Contents: Read and write</em>, and paste the token when Git asks for a password. If you see &ldquo;repository not found&rdquo;, check the repository exists and you're signed in as its owner.</p>
+
+  <h3 id="free-neon">2. Create the database on Neon</h3>
+  <p>Sign up at neon.tech and create a <strong>New Project</strong>. You only need the plain Postgres database:</p>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Option</th><th>Choose</th></tr></thead>
+    <tbody>
+      <tr><td>Plan</td><td><strong>Free</strong></td></tr>
+      <tr><td>Project name</td><td><code>arnic-dtr</code>, or anything you like</td></tr>
+      <tr><td>Postgres version</td><td><strong>17</strong></td></tr>
+      <tr><td>Cloud provider</td><td><strong>AWS</strong></td></tr>
+      <tr><td>Region</td><td><strong>AWS Asia Pacific 1 (Singapore)</strong>, <code>ap-southeast-1</code></td></tr>
+      <tr><td>Database name</td><td>Keep the default <code>neondb</code></td></tr>
+      <tr><td>Neon Auth</td><td><strong>Off</strong>. The app has its own sign-in and two-factor</td></tr>
+      <tr><td>Data API</td><td><strong>Off</strong>. The app connects to the database directly</td></tr>
+      <tr><td>Framework or ORM prompt</td><td>Skip it. It only changes Neon's sample code</td></tr>
+      <tr><td>Branches</td><td>Keep the default branch; don't create others</td></tr>
+    </tbody>
+  </table></div>
+  <p>Neon's screens change from time to time. The choices that matter are <strong>Postgres 17</strong>, <strong>AWS Singapore</strong> and <strong>pooling off</strong>.</p>
+  <ol class="steps">
+    <li>On the dashboard, click <strong>Connect</strong>. Check that the role is <code>neondb_owner</code>, <strong>turn off &ldquo;Connection pooling&rdquo;</strong> (the host must not contain <code>-pooler</code>), and copy the URL.</li>
+    <li>In Terminal, save it once for the session. Use <strong>single quotes</strong>, and <strong>remove <code>&amp;channel_binding=require</code></strong> from the end: the app's database driver may not support it, and <code>sslmode=require</code> already encrypts the connection.
+<pre tabindex="0"><code>export NEON_URL='postgresql://neondb_owner:PASSWORD@ep-xxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require'</code></pre>
+    Every later command uses <code>$NEON_URL</code>. It lasts until you close the Terminal window.</li>
+    <li>Check that the owner login can create roles. This must print <code>t</code>:
+<pre tabindex="0"><code>psql "$NEON_URL" -c "SELECT rolcreaterole FROM pg_roles WHERE rolname = current_user;"</code></pre>
+    Or, in the Neon dashboard, open <strong>SQL Editor</strong>, choose the role <code>neondb_owner</code>, and run the <code>SELECT</code> on its own; the result shows as <code>t</code> or <code>true</code>. If it shows <code>f</code>, stop: the first migration would fail.</li>
+  </ol>
+  <div class="callout warn"><strong>Treat the URL as a password</strong>It contains the database password. Don't paste it into chats, tickets or screenshots. If it is ever exposed, reset it in Neon under <em>Roles → neondb_owner → Reset password</em>, copy the new URL from <strong>Connect</strong>, and update it everywhere it is used, including Render.</div>
+  <h4>Common errors</h4>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Message</th><th>Cause and fix</th></tr></thead>
+    <tbody>
+      <tr><td><code>zsh: no matches found: postgresql://…</code> and <code>command not found: -c</code></td><td>The URL isn't quoted, so zsh treats <code>?</code> and <code>&amp;</code> as special characters. Put the URL in single quotes.</td></tr>
+      <tr><td><code>password authentication failed for user 'neondb_owner'</code></td><td>The password in the URL is wrong: a placeholder left in, a password reset after you copied the URL, or an extra space or line break. Copy the URL from <strong>Connect</strong> again.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="free-seed">3. Migrate and seed from your laptop</h3>
+  <h4 id="free-secrets">Where to save the secrets: Bitwarden</h4>
+  <p>This step creates passwords and keys that you will need again (in Render, for backups, and if anything has to be restored). Save every one of them in <strong>Bitwarden</strong> as you go.</p>
+  <ol class="steps">
+    <li>Create a free account at <strong>bitwarden.com</strong> and install the Mac app (or browser extension) and the phone app. The free plan is enough.</li>
+    <li>Choose a strong <strong>master password</strong> you can remember, and turn on <strong>two-step login</strong> under <em>Settings → Security</em>. Write the master password and the two-step <strong>recovery code</strong> on paper and keep it in a safe place: Bitwarden can't recover your vault without them.</li>
+    <li>Create one item of type <strong>Secure note</strong> named <code>Arnic DTR – production</code>. Add each secret below as a <strong>custom field</strong> of type <em>Hidden</em>, using the names in the table.</li>
+    <li>So the business isn't locked out if you're unavailable, give one trusted person access: Bitwarden's free <em>Organization</em> lets two people share items.</li>
+  </ol>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Field name</th><th>Where it comes from</th></tr></thead>
+    <tbody>
+      <tr><td><code>NEON_URL</code></td><td>The Neon owner URL from step 2 (without <code>channel_binding</code>)</td></tr>
+      <tr><td><code>RUNTIME_PW</code> and the runtime URL</td><td>The <code>arnic_runtime</code> password and URL created below</td></tr>
+      <tr><td><code>SEED_ADMIN_PASSWORD</code></td><td>The first admin's password, chosen below</td></tr>
+      <tr><td><code>BETTER_AUTH_SECRET</code>, <code>QR_SECRETS</code>, <code>PAYROLL_DATA_KEYS</code></td><td>Generated below</td></tr>
+      <tr><td>Logins for GitHub, Neon and Render</td><td>Save each as its own <strong>Login</strong> item, with two-step login turned on at each site</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Already using Apple Passwords?</strong> It works for one person on a Mac and iPhone, but it's tied to your personal Apple Account, which makes it harder to hand over to someone else in the business. Bitwarden is the recommended choice.</p>
+  <div class="callout warn"><strong>Never keep secrets in</strong>Notes, email, chat apps (Messenger, Viber, WhatsApp), Google Docs or Sheets, screenshots, or any file in the project folder. Anyone who sees one of these can read or change attendance and payroll data.</div>
+  <p>Use <strong>new</strong> secrets for production, never the ones in a development <code>.env</code>. In the <strong>same Terminal window</strong> where you set <code>NEON_URL</code>:</p>
+<pre tabindex="0"><code>cd ~/Desktop/arnic-dtr
+export DATABASE_URL_MIGRATOR="$NEON_URL"
+export DATABASE_URL="$NEON_URL"
+export SEED_ADMIN_USERNAME=admin
+export SEED_ADMIN_PASSWORD='choose-a-strong-password'
+
+npm run db:migrate     # prints "Migrations applied."; creates the tables and the arnic_app role
+npm run db:seed        # default settings + first admin (not db:seed:demo)</code></pre>
+  <p>Create the restricted login the app uses. It can't update or delete attendance records or the audit log. Save the printed password in Bitwarden as <code>RUNTIME_PW</code>:</p>
+<pre tabindex="0"><code>RUNTIME_PW=$(openssl rand -hex 24); echo "$RUNTIME_PW"
+psql "$NEON_URL" -c "CREATE ROLE arnic_runtime LOGIN PASSWORD '$RUNTIME_PW' IN ROLE arnic_app;"</code></pre>
+  <p>You can also run the <code>CREATE ROLE</code> in Neon's SQL Editor, with the password typed in place of <code>$RUNTIME_PW</code>: <code>CREATE ROLE arnic_runtime LOGIN PASSWORD '…' IN ROLE arnic_app;</code></p>
+  <p>The <strong>runtime URL</strong> is the Neon URL with the user and password swapped: <code>postgres://arnic_runtime:&lt;RUNTIME_PW&gt;@ep-xxx…/neondb?sslmode=require</code>.</p>
+  <p>Generate the app secrets. Copy each printed line into Bitwarden as its own hidden field (the name before <code>=</code> is the field name; everything after it is the value):</p>
+<pre tabindex="0"><code>echo "BETTER_AUTH_SECRET=$(openssl rand -base64 48)"
+echo "QR_SECRETS=k1:$(openssl rand -base64 48)"
+echo "PAYROLL_DATA_KEYS=p1:$(openssl rand -base64 32)"</code></pre>
+  <div class="callout warn"><strong>Also keep a paper copy of PAYROLL_DATA_KEYS</strong>If every key is lost, stored government ID and bank numbers can't be read and must be re-entered. Besides Bitwarden, print or neatly write out the full <code>PAYROLL_DATA_KEYS</code> value, seal it in an envelope labelled &ldquo;Arnic DTR payroll key&rdquo;, and keep it in the office safe or another locked place, separate from any backup files. Replace the envelope whenever the key is rotated.</div>
+
+  <h3 id="free-render">4. Create the web service on Render</h3>
+  <ol class="steps">
+    <li>Sign in at render.com (with email or GitHub) and choose <strong>New → Web Service</strong>. If you signed up with <strong>email</strong>, Render can't see your repositories yet: under <em>Git Provider</em>, click <strong>GitHub</strong> (or <em>Connect GitHub</em>), sign in to GitHub, and install the <strong>Render</strong> GitHub app. When GitHub asks where to install it, choose <strong>Only select repositories</strong>, pick <code>arnic-dtr</code>, and click <strong>Install</strong>. Back in Render, pick the repository. Your Render login stays email-based; this only lets Render read and deploy the code.</li>
+    <li>Region <strong>Singapore</strong>, instance type <strong>Free</strong>.<br>Build command: <code>npm ci &amp;&amp; npm run db:migrate &amp;&amp; npm run build</code><br>Start command: <code>npm start</code></li>
+    <li>Add the environment variables below. Don't set <code>NODE_ENV</code> or <code>SEED_ADMIN_PASSWORD</code>.</li>
+    <li>Under <strong>Advanced</strong>, set the health check path to <code>/sign-in</code>, then click <strong>Create Web Service</strong>.</li>
+  </ol>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Key</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td><code>DATABASE_URL</code></td><td>The <strong>runtime</strong> URL from step 3</td></tr>
+      <tr><td><code>DATABASE_URL_MIGRATOR</code></td><td>The Neon <strong>owner</strong> URL (the value of <code>NEON_URL</code>, without <code>channel_binding</code>)</td></tr>
+      <tr><td><code>APP_URL</code></td><td><code>https://&lt;service-name&gt;.onrender.com</code></td></tr>
+      <tr><td><code>BETTER_AUTH_URL</code></td><td>Same as <code>APP_URL</code></td></tr>
+      <tr><td><code>BETTER_AUTH_SECRET</code>, <code>QR_SECRETS</code>, <code>PAYROLL_DATA_KEYS</code></td><td>From step 3</td></tr>
+      <tr><td><code>NODE_VERSION</code></td><td><code>20</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>The service name decides the address. If Render adds a suffix (for example <code>arnic-dtr-x1y2</code>), update <code>APP_URL</code> and <code>BETTER_AUTH_URL</code> to match and redeploy, because QR codes use <code>APP_URL</code>.</p>
+
+  <h3 id="free-first">5. First sign-in</h3>
+  <p>Open <code>https://&lt;service-name&gt;.onrender.com</code> and sign in as <code>admin</code>. Set up two-factor sign-in, create the workplace (stand on site and use <strong>This device's location</strong>), add the employees, and publish the privacy notice. See <a href="#admins">Superusers and administrators</a>.</p>
+
+  <h3 id="free-ops">6. Maintenance and backups</h3>
+  <p><strong>Maintenance:</strong> nothing breaks if it doesn't run on time. It deletes old location and device details and flags long shifts. Run it from your laptop about once a week:</p>
+<pre tabindex="0"><code>DATABASE_URL="$NEON_URL" npm run maintenance</code></pre>
+  <p><strong>Backups:</strong> Neon's free plan can only restore recent changes. Take a backup once a week and before each payroll release, and keep the files somewhere encrypted:</p>
+<pre tabindex="0"><code>pg_dump "$NEON_URL" -Fc -f arnic-$(date +%F).dump</code></pre>
+  <p>In a new Terminal window, set <code>NEON_URL</code> again first (see step 2).</p>
+
+  <h3 id="free-trouble">If something goes wrong</h3>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>Problem</th><th>What to check</th></tr></thead>
+    <tbody>
+      <tr><td>Build fails at <code>db:migrate</code></td><td><code>DATABASE_URL_MIGRATOR</code> is the owner URL with connection pooling turned off</td></tr>
+      <tr><td>Build runs out of memory</td><td>Free instances have 512 MB and <code>next build</code> can occasionally exceed it; upgrade to Starter or retry the deploy</td></tr>
+      <tr><td>Sign-in loops or cookies fail</td><td><code>APP_URL</code> and <code>BETTER_AUTH_URL</code> exactly match the browser address, with <code>https://</code> and no trailing <code>/</code></td></tr>
+      <tr><td>First page load is slow</td><td>The free service is waking up; it takes about a minute</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <!-- ================================================================== -->
@@ -1218,6 +1398,56 @@ npm run dev                 # http://localhost:3000</code></pre>
 </main>
 </div>
 
+<script>
+/* Copy buttons on code blocks. Comments ("# ...") are left out of the copied text,
+   because macOS zsh doesn't treat "#" as a comment when commands are pasted. */
+(function () {
+  function shellText(code) {
+    return code.textContent
+      .split("\n")
+      .filter(function (line) { return !/^\s*#/.test(line); })
+      .map(function (line) { return line.replace(/\s{2,}#.*$/, "").replace(/\s+$/, ""); })
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function flash(btn, label, cls) {
+    btn.textContent = label; if (cls) btn.classList.add(cls);
+    setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1600);
+  }
+  document.querySelectorAll("pre > code").forEach(function (code) {
+    var pre = code.parentElement;
+    var wrap = document.createElement("div");
+    wrap.className = "code-wrap";
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "copy-btn"; btn.textContent = "Copy";
+    btn.setAttribute("aria-label", "Copy code to clipboard");
+    btn.addEventListener("click", function () {
+      var text = shellText(code);
+      function viaFallback() {
+        if (fallbackCopy(text)) flash(btn, "Copied", "copied");
+        else flash(btn, "Copy failed: select and press ⌘C", null);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { flash(btn, "Copied", "copied"); }, viaFallback);
+      } else {
+        viaFallback();
+      }
+    });
+    wrap.appendChild(btn);
+  });
+})();
+</script>
 <script>
 (function () {
   var root = document.documentElement;

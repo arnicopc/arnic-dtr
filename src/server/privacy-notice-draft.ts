@@ -8,6 +8,7 @@ This notice explains how Arnic DTR handles your personal information when you re
 - **Your identity:** name, employee number, role, workplace and, if provided, a photo used so verifiers can recognise you.
 - **Attendance records:** each clock-in and clock-out, the official server time, who verified it, and under what authority.
 - **Verification signals, captured only at the moment you record attendance or start a verification session:** your phone's location (if you allow it), your IP address, browser details and a device identifier stored in a browser cookie.
+- **Your registered phone:** the first phone you use is registered as yours, identified by that device cookie and a short description of the phone and browser (for example "Safari on iPhone"). Attendance from another phone is still recorded but flagged for review. Requests to change phones, and the decisions on them, are kept.
 - **Review records:** flags, correction requests and decisions about your attendance.
 - **Work schedules, overtime requests and leave:** your schedule, rest days, overtime and rest-day work requests and their decisions, and leave you take, including the type of leave.
 - **Pay information:** your employee code, department, designation, hire and separation dates, birthday, daily rate history, tax status, payment method, payslips, loans and deductions, and your pay totals for the year.
@@ -24,6 +25,7 @@ To pay you correctly: your hours, schedule, overtime, leave and holidays decide 
 ## How long we keep it
 
 - **Location, IP address, browser and device details:** 90 days. If the record is under review, we keep it until the review is resolved and then for 90 more days.
+- **Your registered phone's description:** while it is your registered phone, and then 90 days after it is replaced or removed (the record that a phone was registered stays, without the description).
 - **Attendance records, review decisions and the audit trail:** according to the organisation's records retention policy.
 - **Payroll records** (payslips, pay records, contributions and tax): for as long as labour and tax laws require employers to keep them [period to be confirmed by the organisation's counsel], then deleted or anonymised.
 

@@ -658,3 +658,47 @@ test("payroll: the pay schedule, and a loan on a pay record", async () => {
   await expect(superuser.getByText("Deduction added.")).toBeVisible();
   await expect(superuser.getByText("Cash advance, November")).toBeVisible();
 });
+
+test("registered phones: a second phone is flagged, the employee asks to switch, and the manager approves", async ({
+  browser,
+}) => {
+  // Ana's first phone (the `ana` context) was registered when she first signed in.
+  await ana.goto("/profile");
+  await expect(ana.getByText("This is your registered phone")).toBeVisible();
+
+  const { page: newPhone } = await newPerson(browser);
+  await signIn(newPhone, "emp-santos");
+  await newPhone.waitForURL((url) => !url.pathname.startsWith("/sign-in"));
+  const banner = newPhone.getByText("This isn't your registered phone. Attendance recorded here will be flagged");
+  await expect(banner).toBeVisible();
+  await expectAccessible(newPhone, "home with phone banner");
+  await newPhone.getByRole("button", { name: "Use this phone instead" }).click();
+  await newPhone.getByLabel("Reason (optional)").fill("Upgraded my phone");
+  await newPhone.getByRole("button", { name: "Send request" }).click();
+  await expect(newPhone.getByText("Request sent to your manager.")).toBeVisible();
+  await expect(newPhone.getByText("Waiting for a manager to approve it.")).toBeVisible();
+
+  await mgr.goto("/console/phone-requests");
+  await expect(mgr.getByRole("heading", { name: "Phone requests" })).toBeVisible();
+  const row = mgr.getByRole("row", { name: /Ana Santos/ });
+  await expect(row.getByText("Upgraded my phone")).toBeVisible();
+  await expectAccessible(mgr, "phone requests");
+  await row.getByRole("button", { name: "Approve" }).click();
+  await mgr.getByRole("alertdialog").getByRole("button", { name: "Approve" }).click();
+  await expect(mgr.getByText("Phone approved.")).toBeVisible();
+
+  await mgr.getByRole("link", { name: "Registered phones" }).click();
+  await expect(mgr.getByRole("row", { name: /Ana Santos/ })).toBeVisible();
+  await expectAccessible(mgr, "registered phones");
+  await mgr.emulateMedia({ colorScheme: "dark" });
+  await expectAccessible(mgr, "registered phones (dark)");
+  await mgr.emulateMedia({ colorScheme: "light" });
+
+  await newPhone.reload();
+  await expect(newPhone.getByRole("heading", { name: /clocked in|Not clocked in/i })).toBeVisible();
+  await expect(banner).toBeHidden();
+  await newPhone.goto("/profile");
+  await expect(newPhone.getByText("This is your registered phone")).toBeVisible();
+  await ana.goto("/");
+  await expect(ana.getByText("This isn't your registered phone.", { exact: false })).toBeVisible();
+});

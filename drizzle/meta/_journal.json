@@ -71,6 +71,13 @@
       "when": 1793962971152,
       "tag": "0009_run_locks_and_schedule_seed",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796035155348,
+      "tag": "0010_registered_devices",
+      "breakpoints": true
     }
   ]
 }

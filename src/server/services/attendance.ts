@@ -16,7 +16,7 @@ import {
 import { isLeadOnDuty, resolveAuthority } from "../authority";
 import { addSeconds, dbNow, secondsBetween } from "../clock";
 import { randomToken, sha256 } from "../crypto";
-import { deviceUsedByOtherAccount, resolveDevice } from "../devices";
+import { checkRegistration, deviceUsedByOtherAccount, resolveDevice } from "../devices";
 import { env } from "../env";
 import { fail } from "../errors";
 import { raiseFlag, type FlagType } from "../flags";
@@ -35,7 +35,7 @@ import {
   type ClockAction,
 } from "../attendance/state";
 import { locationSchema, sessionWithDetails } from "./sessions";
-import type { ServiceCtx } from "./context";
+import { auditActor, auditMeta, type ServiceCtx } from "./context";
 
 export const scanSchema = z.object({ token: z.string().min(10).max(500) });
 
@@ -318,9 +318,25 @@ export async function recordEvidenceAndSignals(
   }
 
   if (device) {
-    if (device.isNewForUser) {
-      await raiseFlag(tx, { ...base, type: "new_device" });
-      flags.push("new_device");
+    // Registered phones (BR-63) replace the old `new_device` signal.
+    const registration = await checkRegistration(tx, {
+      userId: event.employeeId,
+      tokenHash: device.tokenHash,
+      userAgent: ctx.meta?.userAgent ?? null,
+      now,
+      actor: auditActor(ctx),
+      ...auditMeta(ctx),
+    });
+    if (registration === "unknown" || registration === "other_employee") {
+      await raiseFlag(tx, {
+        ...base,
+        type: "unregistered_device",
+        note:
+          registration === "other_employee"
+            ? "Phone registered to another employee."
+            : "Not the employee's registered phone.",
+      });
+      flags.push("unregistered_device");
     }
     const dayStart = startOfLocalDay(now, input.workplace.timezone);
     if (await deviceUsedByOtherAccount(tx, device.tokenHash, event.employeeId, dayStart)) {

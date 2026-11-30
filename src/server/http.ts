@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { z } from "zod";
 import { errorResponse, fail } from "./errors";
 import { requireActor, type Actor, type ActorOptions } from "./auth/actor";
-import { DEVICE_COOKIE } from "./devices";
+import { DEVICE_COOKIE, deviceCookieHeader, isDeviceToken } from "./devices";
 import { randomToken } from "./crypto";
 
 export type RequestMeta = {
@@ -32,23 +32,19 @@ function readCookie(headers: Headers, name: string): string | null {
 
 export function requestMeta(req: Request): RequestMeta & { newDeviceToken: string | null } {
   const existing = readCookie(req.headers, DEVICE_COOKIE);
-  const newDeviceToken = existing && existing.length >= 32 ? null : randomToken();
+  const newDeviceToken = isDeviceToken(existing) ? null : randomToken();
   return {
     requestId: req.headers.get("x-request-id") ?? randomUUID(),
     ip: clientIp(req.headers),
     userAgent: req.headers.get("user-agent")?.slice(0, 400) ?? null,
-    deviceToken: existing && existing.length >= 32 ? existing : newDeviceToken,
+    deviceToken: isDeviceToken(existing) ? existing : newDeviceToken,
     newDeviceToken,
   };
 }
 
 function withDeviceCookie(res: Response, token: string | null): Response {
   if (!token) return res;
-  const secure = (process.env.APP_URL ?? "").startsWith("https://") ? "; Secure" : "";
-  res.headers.append(
-    "set-cookie",
-    `${DEVICE_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 400}${secure}`,
-  );
+  res.headers.append("set-cookie", deviceCookieHeader(token));
   return res;
 }
 

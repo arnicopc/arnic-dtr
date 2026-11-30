@@ -126,6 +126,7 @@ export const FLAG_LABELS: Record<string, string> = {
   verifier_outside_geofence: "Verifier outside geofence",
   exception_duty: "Exception duty",
   temp_verifier_event: "Temporary verifier",
+  unregistered_device: "Not their registered phone",
 };
 
 export const SCAN_RESULT_LABELS: Record<string, string> = {

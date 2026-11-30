@@ -181,7 +181,7 @@ export function ScanFlow() {
     const tz = event.workplace.timezone;
     const vStatus = verifierStatus(event.verifier.type);
     const reviewNotes = flags.filter((f) =>
-      ["gps_unavailable", "outside_geofence", "shared_device", "long_shift"].includes(f),
+      ["gps_unavailable", "outside_geofence", "shared_device", "unregistered_device", "long_shift"].includes(f),
     );
     return (
       <div className="grid gap-5 pt-6 text-center" role="status" aria-live="assertive">

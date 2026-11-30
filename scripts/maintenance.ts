@@ -4,7 +4,7 @@ import { dbNow } from "../src/server/clock";
 import { purgeExpiredEvidence } from "../src/server/services/privacy";
 import { reconcileLongShifts } from "../src/server/services/review";
 import { pruneRateLimits } from "../src/server/rate-limit";
-import { pruneStaleDevices } from "../src/server/devices";
+import { purgeOldPhoneDetails, pruneStaleDevices } from "../src/server/devices";
 import { getSettings } from "../src/server/settings";
 
 /** Daily job: idempotent, safe to run more than once. Correctness never depends on it running on time. */
@@ -14,11 +14,18 @@ async function main() {
   const longShifts = await reconcileLongShifts(now);
   await pruneRateLimits(db, new Date(now.getTime() - 86400 * 1000));
   const s = await getSettings(db);
-  const devicesRemoved = await pruneStaleDevices(
-    db,
-    new Date(now.getTime() - s.evidence_retention_days * 86400 * 1000),
+  const cutoff = new Date(now.getTime() - s.evidence_retention_days * 86400 * 1000);
+  const devicesRemoved = await pruneStaleDevices(db, cutoff);
+  const phoneDetailsPurged = await purgeOldPhoneDetails(db, cutoff);
+  console.log(
+    JSON.stringify({
+      ranAt: now.toISOString(),
+      purge,
+      longShiftFlagsRaised: longShifts,
+      devicesRemoved,
+      phoneDetailsPurged,
+    }),
   );
-  console.log(JSON.stringify({ ranAt: now.toISOString(), purge, longShiftFlagsRaised: longShifts, devicesRemoved }));
 }
 
 main()

@@ -72,7 +72,11 @@ export const flagType = pgEnum("flag_type", [
   "verifier_outside_geofence",
   "exception_duty",
   "temp_verifier_event",
+  "unregistered_device",
 ]);
+export const deviceRegistrationSource = pgEnum("device_registration_source", ["first_use", "approved_request"]);
+export const deviceRegistrationEnd = pgEnum("device_registration_end", ["replaced", "removed"]);
+export const deviceRequestStatus = pgEnum("device_request_status", ["pending", "approved", "rejected", "cancelled"]);
 export const flagOrigin = pgEnum("flag_origin", ["system", "verifier", "manager"]);
 export const flagStatus = pgEnum("flag_status", ["open", "upheld", "dismissed"]);
 export const correctionKind = pgEnum("correction_kind", ["add_missing", "void", "change_time"]);
@@ -443,6 +447,67 @@ export const devices = pgTable(
   (t) => [
     uniqueIndex("devices_user_token").on(t.userId, t.deviceTokenHash),
     index("devices_token_idx").on(t.deviceTokenHash),
+  ],
+);
+
+/** An employee's registered phone (D-40, BR-63). The device cookie hash identifies the phone across accounts. */
+export const deviceRegistrations = pgTable(
+  "device_registrations",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => user.id),
+    deviceTokenHash: text().notNull(),
+    /** Purged after the retention period once the registration has ended. */
+    userAgent: text(),
+    source: deviceRegistrationSource().notNull(),
+    requestId: uuid().references(() => deviceChangeRequests.id),
+    registeredAt: tz().notNull().defaultNow(),
+    endedAt: tz(),
+    endedReason: deviceRegistrationEnd(),
+    endedBy: text().references(() => user.id),
+    endedNote: text(),
+  },
+  (t) => [
+    uniqueIndex("device_reg_one_per_user")
+      .on(t.userId)
+      .where(sql`${t.endedAt} is null`),
+    uniqueIndex("device_reg_one_per_phone")
+      .on(t.deviceTokenHash)
+      .where(sql`${t.endedAt} is null`),
+    check("device_reg_end_complete", sql`(${t.endedAt} is null) = (${t.endedReason} is null)`),
+    check("device_reg_request_source", sql`(${t.source} = 'approved_request') = (${t.requestId} is not null)`),
+    index("device_reg_user_idx").on(t.userId),
+  ],
+);
+
+/** A request to make the phone the employee is using their registered phone. */
+export const deviceChangeRequests = pgTable(
+  "device_change_requests",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text()
+      .notNull()
+      .references(() => user.id),
+    deviceTokenHash: text().notNull(),
+    /** Purged after the retention period once the request has been decided. */
+    userAgent: text(),
+    reason: text(),
+    status: deviceRequestStatus().notNull().default("pending"),
+    requestedAt: tz().notNull().defaultNow(),
+    decidedBy: text().references(() => user.id),
+    decidedAt: tz(),
+    decisionReason: text(),
+  },
+  (t) => [
+    uniqueIndex("device_req_one_pending")
+      .on(t.userId)
+      .where(sql`${t.status} = 'pending'`),
+    check("device_req_reason_len", sql`${t.reason} is null or char_length(${t.reason}) <= 500`),
+    check("device_req_reject_reason", sql`${t.status} <> 'rejected' or ${t.decisionReason} is not null`),
+    check("device_req_not_self_decided", sql`${t.decidedBy} is null or ${t.decidedBy} <> ${t.userId}`),
+    index("device_req_user_idx").on(t.userId),
   ],
 );
 
@@ -1262,6 +1327,8 @@ export const rateLimits = pgTable(
 );
 
 export type User = typeof user.$inferSelect;
+export type DeviceRegistration = typeof deviceRegistrations.$inferSelect;
+export type DeviceChangeRequest = typeof deviceChangeRequests.$inferSelect;
 export type PermissionGrant = typeof permissionGrants.$inferSelect;
 export type Workplace = typeof workplaces.$inferSelect;
 export type DutyAssignment = typeof dutyAssignments.$inferSelect;

@@ -13,7 +13,8 @@ import {
 import { audit, SYSTEM_ACTOR } from "../audit";
 import { getSettings } from "../settings";
 import type { ServiceCtx } from "./context";
-import { payRates } from "../db/schema";
+import { deviceChangeRequests, deviceRegistrations, payRates } from "../db/schema";
+import { describePhone } from "@/lib/user-agent";
 import { COLUMN, loadProfile, maskedProfile, readProtected } from "./pay-records";
 import { getPayslip, myPayslips } from "./payslips";
 import { formatProtected, PROTECTED_FIELDS } from "@/lib/gov-ids";
@@ -45,6 +46,16 @@ export async function exportMyData(ctx: ServiceCtx) {
     .select({ id: devices.id, userAgent: devices.userAgent, firstSeen: devices.firstSeen, lastSeen: devices.lastSeen })
     .from(devices)
     .where(eq(devices.userId, id));
+  const phoneRegistrations = await db
+    .select()
+    .from(deviceRegistrations)
+    .where(eq(deviceRegistrations.userId, id))
+    .orderBy(desc(deviceRegistrations.registeredAt));
+  const phoneRequests = await db
+    .select()
+    .from(deviceChangeRequests)
+    .where(eq(deviceChangeRequests.userId, id))
+    .orderBy(desc(deviceChangeRequests.requestedAt));
   const acceptances = await db.select().from(privacyNoticeAcceptances).where(eq(privacyNoticeAcceptances.userId, id));
   return {
     exportedAt: new Date().toISOString(),
@@ -84,6 +95,23 @@ export async function exportMyData(ctx: ServiceCtx) {
     })),
     corrections,
     devices: myDevices,
+    registeredPhones: phoneRegistrations.map((r) => ({
+      phone: r.userAgent ? describePhone(r.userAgent) : null,
+      userAgent: r.userAgent,
+      source: r.source,
+      registeredAt: r.registeredAt,
+      endedAt: r.endedAt,
+      endedReason: r.endedReason,
+      endedNote: r.endedNote,
+    })),
+    phoneRequests: phoneRequests.map((r) => ({
+      phone: r.userAgent ? describePhone(r.userAgent) : null,
+      status: r.status,
+      reason: r.reason,
+      requestedAt: r.requestedAt,
+      decidedAt: r.decidedAt,
+      decisionReason: r.decisionReason,
+    })),
     privacyNoticeAcceptances: acceptances,
     ...(await payData(ctx)),
   };

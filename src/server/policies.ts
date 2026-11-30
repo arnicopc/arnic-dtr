@@ -184,6 +184,14 @@ export function consoleNav(access: Access): NavItem[] {
     ],
   ];
   const visible = pages.filter(([page]) => canViewPage(access, page)).map(([, item]) => item);
+  if (canAnywhere(access, "devices.approve")) {
+    visible.splice(Math.min(2, visible.length), 0, {
+      href: "/console/phone-requests",
+      label: "Phone requests",
+      icon: "smartphone",
+      section: "Review",
+    });
+  }
   if (visible.length)
     items.push({ href: "/console", label: "Overview", icon: "dashboard", section: "Review" }, ...visible);
   const scheduling: [boolean, NavItem][] = [

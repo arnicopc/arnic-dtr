@@ -29,6 +29,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { PersonAvatar } from "@/components/person-avatar";
 import { api, ApiError } from "@/lib/api-client";
 import { AccessPanel } from "./access-panel";
+import { PhonePanel } from "@/components/phone-panel";
 
 type Role = "employee" | "manager" | "admin";
 type UserRow = {
@@ -174,9 +175,10 @@ export function UsersView({
                 <SheetDescription>{editing.username}</SheetDescription>
               </SheetHeader>
               <Tabs defaultValue="profile" className="px-4 pb-6">
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="profile">Profile</TabsTrigger>
                   <TabsTrigger value="access">Access</TabsTrigger>
+                  <TabsTrigger value="phone">Phone</TabsTrigger>
                 </TabsList>
                 <TabsContent value="profile" className="pt-4">
                   <EditUser
@@ -197,6 +199,9 @@ export function UsersView({
                     workplaces={workplaces}
                     onChanged={() => router.refresh()}
                   />
+                </TabsContent>
+                <TabsContent value="phone" className="pt-4">
+                  <PhonePanel key={editing.id} userId={editing.id} name={editing.name} />
                 </TabsContent>
               </Tabs>
             </>

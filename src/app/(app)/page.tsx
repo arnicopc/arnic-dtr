@@ -13,6 +13,7 @@ import { myTimesheet } from "@/server/services/timesheets";
 import { minutesLabel, periodIssues } from "@/components/timesheet";
 import { DEFAULT_TZ, durationLabel, formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { PhoneStatusBanner } from "@/components/phone-status";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -47,6 +48,7 @@ async function Home() {
 
   return (
     <div className="grid gap-4">
+      <PhoneStatusBanner />
       <section
         aria-labelledby="status-title"
         className={cn(
