@@ -12,6 +12,7 @@ import { listOvertime } from "@/server/services/overtime";
 import { localDateFor } from "@/server/timesheets/dates";
 import { DEFAULT_TZ } from "@/lib/time";
 import { OvertimeQueue } from "./overtime-queue";
+import { peopleOnly } from "@/server/people";
 
 export const metadata: Metadata = { title: "Overtime" };
 
@@ -39,7 +40,7 @@ async function Content({ searchParams }: Pick<PageProps<"/console/overtime">, "s
     ? await db
         .select({ id: user.id, name: user.name, username: user.username })
         .from(user)
-        .where(and(eq(user.active, true), inArray(user.homeWorkplaceId, ids)))
+        .where(and(eq(user.active, true), peopleOnly(), inArray(user.homeWorkplaceId, ids)))
         .orderBy(asc(user.name))
     : [];
   return (

@@ -53,7 +53,7 @@ export function canAssignDuty(
 
 export type VerifyContext = {
   verifierId: string;
-  authorityType: "duty" | "temporary" | "manager";
+  authorityType: "duty" | "temporary" | "manager" | "store_device";
   employeeId: string;
   employeeIsLeadOnDuty: boolean;
 };
@@ -184,6 +184,15 @@ export function consoleNav(access: Access): NavItem[] {
     ],
   ];
   const visible = pages.filter(([page]) => canViewPage(access, page)).map(([, item]) => item);
+  if (canAnywhere(access, "store_devices.manage")) {
+    const at = visible.findIndex((i) => i.section === "Reports");
+    visible.splice(at === -1 ? visible.length : at, 0, {
+      href: "/console/store-devices",
+      label: "Store devices",
+      icon: "monitor",
+      section: "Operations",
+    });
+  }
   if (canAnywhere(access, "devices.approve")) {
     visible.splice(Math.min(2, visible.length), 0, {
       href: "/console/phone-requests",

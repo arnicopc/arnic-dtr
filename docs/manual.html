@@ -255,7 +255,12 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
     </li>
     <li><a href="#leads">Leads on Duty</a></li>
     <li><a href="#temp-verifiers">Temporary verifiers</a></li>
-    <li><a href="#managers">Managers</a></li>
+    <li><a href="#managers">Managers</a>
+      <ul>
+        <li><a href="#store-devices">Store devices</a></li>
+        <li><a href="#phone-requests">Phone requests</a></li>
+      </ul>
+    </li>
     <li><a href="#payroll">Payroll</a>
       <ul>
         <li><a href="#payroll-setup">Setting up</a></li>
@@ -639,6 +644,20 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
     <li><strong>Revoke</strong> active authority at any time.</li>
   </ul>
 
+  <h3 id="store-devices">Store devices (stores with one person on shift)</h3>
+  <p>Where one employee always works alone, nobody else is there to show a QR code. A <strong>store device</strong> lets the store's own computer show it instead. The employee scans it with their own phone as usual, and the record shows <em>Verified by store device</em>. It's optional: stores without one work exactly as before, and leads and managers can still verify at a store that has one.</p>
+  <ol class="steps">
+    <li>Open <strong>Store devices</strong> (needs the <em>Manage store devices</em> permission, part of the Manager preset) and choose <strong>New store device</strong>. Pick the workplace and give it a name, for example <em>Counter laptop</em>.</li>
+    <li><strong>In the store, on the store's computer:</strong> sign in with your own account, open <strong>Store devices</strong>, and tap <strong>Set up this computer</strong> on that device. Allow location when asked. You'll be signed out on that computer and the <strong>Store QR</strong> page opens.</li>
+    <li>Leave the Store QR page open, and set the computer not to sleep. It starts and restarts its QR code by itself (every 16 hours by default; change it under <strong>Settings</strong>), checking its location each time.</li>
+  </ol>
+  <ul>
+    <li><strong>“This computer isn't set up as a store device.”</strong> The browser's data was cleared, or the device was unpaired or disabled. Set it up again on site. Meanwhile the employee can record an exception clock-out.</li>
+    <li><strong>Lost, stolen or replaced computer:</strong> choose <strong>Disable</strong> (or <strong>Unpair</strong>) with a reason. Its QR code stops straight away. Setting up a different computer also stops the old one.</li>
+    <li><strong>Moved computer:</strong> if it starts outside the store, you'll see a <em>Verifier outside geofence</em> flag, and the employee's scans from there are flagged as outside.</li>
+  </ul>
+  <p>Store devices never appear in user lists, schedules, timesheets or payroll, and can't be given permissions.</p>
+
   <h3 id="phone-requests">Phone requests</h3>
   <p>Open <strong>Phone requests</strong> (needs the <em>Approve phone changes</em> permission, part of the Manager preset). You only see employees whose home workplace is in your scope.</p>
   <ol class="steps">
@@ -739,7 +758,7 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
     <li>Open <strong>Users</strong>, click the person (or <strong>Open details</strong>), then the <strong>Access</strong> tab.</li>
     <li>Click a preset or tick individual permissions:
       <ul>
-        <li><strong>Manager preset:</strong> view, decide flags and corrections, view evidence, approve phone changes, manage duty and temporary authority, verify attendance. Managers given the preset before 30 November 2026 don't have <em>Approve phone changes</em>: tick it for them, or apply the preset again.</li>
+        <li><strong>Manager preset:</strong> view, decide flags and corrections, view evidence, approve phone changes, manage duty and temporary authority, verify attendance, manage store devices. Managers given the preset earlier don't have the newer <em>Approve phone changes</em> (30 November 2026) and <em>Manage store devices</em> (9 December 2026): tick them, or apply the preset again.</li>
         <li><strong>Executive preset:</strong> view every oversight page, decide nothing.</li>
         <li><strong>Administrator preset:</strong> manage users, workplaces, settings and privacy notices.</li>
       </ul>
@@ -759,6 +778,7 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
       <tr><td>Decide flags</td><td>Raise flags and uphold or dismiss them</td></tr>
       <tr><td>Decide corrections</td><td>Approve or reject correction requests</td></tr>
       <tr><td>View evidence</td><td>Open exact location, IP and device details (every view is audited)</td></tr>
+      <tr><td>Manage store devices</td><td>Create store devices for single-staff stores, set up the store's computer, and unpair or disable them</td></tr>
       <tr><td>Approve phone changes</td><td>See employees' registered phones, approve or reject requests to use a new phone, and remove a registration</td></tr>
       <tr><td>Manage duty schedule</td><td>Create and cancel duty assignments, including exceptions</td></tr>
       <tr><td>Manage temporary authority</td><td>Approve, reject, grant and revoke temporary verifiers</td></tr>
@@ -843,7 +863,7 @@ figure.diagram > figcaption { font-weight: 650; font-size: 1.02rem; }
       <tr><td><span class="badge b-corr">Corrected</span></td><td>Added by a manager-approved correction.</td></tr>
       <tr><td><span class="badge b-neutral">Voided</span></td><td>Replaced or removed by a correction. Still kept and shown.</td></tr>
       <tr><td><span class="badge b-temp">Temporary verifier</span></td><td>Verified by an employee with temporary authority.</td></tr>
-      <tr><td><span class="badge b-ok">Lead on Duty</span> / <span class="badge b-corr">Manager</span></td><td>Who verified the record and under what authority.</td></tr>
+      <tr><td><span class="badge b-ok">Lead on Duty</span> / <span class="badge b-corr">Manager</span> / <span class="badge b-ok">Store device</span></td><td>Who verified the record and under what authority. <em>Store device</em> means the store's own computer showed the code (single-staff stores).</td></tr>
       <tr><td><span class="badge b-neutral">Inside</span> <span class="badge b-warn">Outside</span> <span class="badge b-neutral">No GPS</span></td><td>Location result for that action only.</td></tr>
       <tr><td><span class="badge b-bad">Flagged</span></td><td>Under manager review.</td></tr>
     </tbody>

@@ -75,8 +75,9 @@ describe("migration from roles", () => {
     await runMigrationFile("drizzle/0005_payroll_phase1_data.sql");
 
     const mgr = await activeGrants(legacyManager.id);
-    // `devices.approve` joined the preset later (D-40) and is deliberately not granted to existing managers.
-    const presetAtMigration = PRESETS.manager.permissions.filter((p) => p !== "devices.approve");
+    // Permissions added to the preset later (D-40, D-41) are deliberately not granted to existing managers.
+    const addedLater: string[] = ["devices.approve", "store_devices.manage"];
+    const presetAtMigration = PRESETS.manager.permissions.filter((p) => !addedLater.includes(p));
     expect(mgr.map((g) => g.permission).sort()).toEqual([...presetAtMigration].sort());
     expect(new Set(mgr.map((g) => g.workplaceId))).toEqual(new Set([wp.id]));
 

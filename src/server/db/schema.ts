@@ -39,7 +39,7 @@ const createdAt = () => tz().notNull().defaultNow();
 // ---------------------------------------------------------------------------
 
 export const userRole = pgEnum("user_role", ["employee", "manager", "admin"]);
-export const authorityType = pgEnum("authority_type", ["duty", "temporary", "manager"]);
+export const authorityType = pgEnum("authority_type", ["duty", "temporary", "manager", "store_device"]);
 export const sessionEndReason = pgEnum("session_end_reason", ["manual", "authority_expired", "revoked", "superseded"]);
 export const geoStatus = pgEnum("geo_status", ["inside", "outside", "unavailable"]);
 export const grantStatus = pgEnum("grant_status", ["pending", "approved", "rejected", "cancelled"]);
@@ -58,7 +58,13 @@ export const attendanceAction = pgEnum("attendance_action", ["clock_in", "clock_
 export const eventType = pgEnum("event_type", ["clock_in", "clock_out", "void"]);
 export const eventSource = pgEnum("event_source", ["qr", "exception", "correction"]);
 export const verificationStatus = pgEnum("verification_status", ["verified", "unverified", "manager_corrected"]);
-export const verifierType = pgEnum("verifier_type", ["duty_lead", "duty_exception", "temporary", "manager"]);
+export const verifierType = pgEnum("verifier_type", [
+  "duty_lead",
+  "duty_exception",
+  "temporary",
+  "manager",
+  "store_device",
+]);
 export const flagType = pgEnum("flag_type", [
   "outside_geofence",
   "gps_unavailable",
@@ -77,6 +83,7 @@ export const flagType = pgEnum("flag_type", [
 export const deviceRegistrationSource = pgEnum("device_registration_source", ["first_use", "approved_request"]);
 export const deviceRegistrationEnd = pgEnum("device_registration_end", ["replaced", "removed"]);
 export const deviceRequestStatus = pgEnum("device_request_status", ["pending", "approved", "rejected", "cancelled"]);
+export const storePairingEnd = pgEnum("store_pairing_end", ["unpaired", "replaced", "disabled"]);
 export const flagOrigin = pgEnum("flag_origin", ["system", "verifier", "manager"]);
 export const flagStatus = pgEnum("flag_status", ["open", "upheld", "dismissed"]);
 export const correctionKind = pgEnum("correction_kind", ["add_missing", "void", "change_time"]);
@@ -144,6 +151,8 @@ export const user = pgTable(
     isLeadEligible: boolean().notNull().default(false),
     tempVerifierEligible: boolean().notNull().default(true),
     isSuperuser: boolean().notNull().default(false),
+    /** A store device (D-41): a non-person verifier that only shows its workplace's QR code. */
+    isStoreDevice: boolean().notNull().default(false),
     homeWorkplaceId: uuid().references(() => workplaces.id),
     active: boolean().notNull().default(true),
     createdAt: createdAt(),
@@ -413,8 +422,12 @@ export const verificationSessions = pgTable(
     endedAt: tz(),
     endReason: sessionEndReason(),
     startGeoStatus: geoStatus().notNull(),
+    /** The paired browser a store-device session runs in (D-41). */
+    storePairingId: uuid().references((): AnyPgColumn => storeDevicePairings.id),
   },
   (t) => [
+    // Compared as text: a new enum value can't be used in the migration that adds it.
+    check("session_store_ref", sql`(${t.authorityType}::text = 'store_device') = (${t.storePairingId} is not null)`),
     check("session_duty_ref", sql`(${t.authorityType} = 'duty') = (${t.dutyAssignmentId} is not null)`),
     check("session_temp_ref", sql`(${t.authorityType} = 'temporary') = (${t.tempGrantId} is not null)`),
     check("session_temp_authoriser", sql`${t.authorityType} <> 'temporary' or ${t.authorisedById} is not null`),
@@ -447,6 +460,38 @@ export const devices = pgTable(
   (t) => [
     uniqueIndex("devices_user_token").on(t.userId, t.deviceTokenHash),
     index("devices_token_idx").on(t.deviceTokenHash),
+  ],
+);
+
+/** The one browser a store device works in (D-41). Only the cookie token's hash is stored. */
+export const storeDevicePairings = pgTable(
+  "store_device_pairings",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    storeDeviceId: text()
+      .notNull()
+      .references(() => user.id),
+    tokenHash: text().notNull(),
+    pairedBy: text()
+      .notNull()
+      .references(() => user.id),
+    pairedAt: tz().notNull().defaultNow(),
+    latitude: doublePrecision(),
+    longitude: doublePrecision(),
+    accuracyM: doublePrecision(),
+    geoStatus: geoStatus().notNull(),
+    userAgent: text(),
+    endedAt: tz(),
+    endedReason: storePairingEnd(),
+    endedBy: text().references(() => user.id),
+    endedNote: text(),
+  },
+  (t) => [
+    uniqueIndex("store_pairing_one_active")
+      .on(t.storeDeviceId)
+      .where(sql`${t.endedAt} is null`),
+    uniqueIndex("store_pairing_token").on(t.tokenHash),
+    check("store_pairing_end_complete", sql`(${t.endedAt} is null) = (${t.endedReason} is null)`),
   ],
 );
 
@@ -1327,6 +1372,7 @@ export const rateLimits = pgTable(
 );
 
 export type User = typeof user.$inferSelect;
+export type StoreDevicePairing = typeof storeDevicePairings.$inferSelect;
 export type DeviceRegistration = typeof deviceRegistrations.$inferSelect;
 export type DeviceChangeRequest = typeof deviceChangeRequests.$inferSelect;
 export type PermissionGrant = typeof permissionGrants.$inferSelect;

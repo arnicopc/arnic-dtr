@@ -34,11 +34,14 @@ export function Roster({
   timeZone,
   pollS,
   canFlag,
+  endpoint,
 }: {
   sessionId: string;
   timeZone: string;
   pollS: number;
   canFlag?: boolean;
+  /** Where to load the roster from; the store device page uses its own route (D-41). */
+  endpoint?: string;
 }) {
   const [data, setData] = useState<RosterData | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -50,7 +53,7 @@ export function Roster({
     let timer: ReturnType<typeof setTimeout>;
     const load = async () => {
       try {
-        const res = await api<RosterData>(`/api/sessions/${sessionId}/roster`);
+        const res = await api<RosterData>(endpoint ?? `/api/sessions/${sessionId}/roster`);
         if (cancelled) return;
         if (known.current) {
           const fresh = res.events.filter((e) => !known.current!.has(e.id));
@@ -80,7 +83,7 @@ export function Roster({
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [sessionId, pollS]);
+  }, [sessionId, pollS, endpoint]);
 
   if (!data) return <Skeleton className="h-40 w-full rounded-2xl" />;
 

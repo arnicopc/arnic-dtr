@@ -11,6 +11,7 @@ import { isLocalDate } from "../timesheets/dates";
 import { parsePesos, parseProtected, PROTECTED_LABELS, type GovIdField } from "@/lib/gov-ids";
 import { loadProfile, profileSchema, writeProfile } from "./pay-records";
 import { accessOf, auditActor, auditMeta, type ServiceCtx } from "./context";
+import { peopleOnly } from "../people";
 
 /** Header names accepted for each column, compared without case, spaces or punctuation. */
 const COLUMNS = {
@@ -78,7 +79,8 @@ export async function analyseImport(conn: DbOrTx, ctx: ServiceCtx, csv: string) 
 
   const users = await conn
     .select({ id: user.id, name: user.name, username: user.username, email: user.email })
-    .from(user);
+    .from(user)
+    .where(peopleOnly());
   const profiles = await conn
     .select({ userId: employeePayProfiles.userId, code: employeePayProfiles.employeeCode })
     .from(employeePayProfiles);

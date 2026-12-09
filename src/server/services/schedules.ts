@@ -20,6 +20,7 @@ import { isLocalDate, type LocalDate } from "../timesheets/dates";
 import { hhmm } from "../timesheets/dates";
 import type { DayPattern, ScheduleSource, ScheduleTemplate } from "../timesheets/schedule";
 import { accessOf, auditActor, auditMeta, type ServiceCtx } from "./context";
+import { peopleOnly } from "../people";
 
 const reason = z.string().trim().min(3, "A reason is required.").max(500);
 const localDate = z.string().refine(isLocalDate, "Use a valid date (YYYY-MM-DD).");
@@ -364,6 +365,7 @@ export async function scheduleBoard(ctx: ServiceCtx, range: { from: LocalDate; t
     .where(
       and(
         eq(user.active, true),
+        peopleOnly(),
         scope === "all"
           ? undefined
           : inArray(user.homeWorkplaceId, ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),

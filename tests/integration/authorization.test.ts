@@ -16,6 +16,7 @@ import {
   viewEvidence,
 } from "@/server/services/review";
 import { startSession } from "@/server/services/sessions";
+import { createStoreDevice, listStoreDevices } from "@/server/services/store-devices";
 import {
   decidePhoneRequest,
   listPhoneRequests,
@@ -212,6 +213,16 @@ const ops: {
       "off-duty lead": "OUTSIDE_DUTY_WINDOW",
       superuser: "ok",
     },
+  },
+  {
+    name: "create store device",
+    run: (c, x) => createStoreDevice(c, { workplaceId: x.workplace.id, name: "Counter laptop" }),
+    expect: { "manager in scope": "ok", superuser: "ok" },
+  },
+  {
+    name: "list store devices",
+    run: (c) => listStoreDevices(c),
+    expect: { "manager in scope": "ok", superuser: "ok" },
   },
   {
     name: "list phone requests",

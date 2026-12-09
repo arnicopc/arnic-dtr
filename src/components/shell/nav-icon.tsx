@@ -28,6 +28,7 @@ import {
   Users,
   type LucideIcon,
   Smartphone,
+  Monitor,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -59,6 +60,7 @@ const ICONS: Record<string, LucideIcon> = {
   banknote: Banknote,
   calendarRange: CalendarRange,
   smartphone: Smartphone,
+  monitor: Monitor,
 };
 
 export function NavIcon({ name, className }: { name: string; className?: string }) {

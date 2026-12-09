@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import type { z } from "zod";
 import { errorResponse, fail } from "./errors";
 import { requireActor, type Actor, type ActorOptions } from "./auth/actor";
-import { DEVICE_COOKIE, deviceCookieHeader, isDeviceToken } from "./devices";
+import { DEVICE_COOKIE, deviceCookieHeader, isDeviceToken, STORE_COOKIE } from "./devices";
+import { authenticateStore, type StoreAuth } from "./store-auth";
 import { randomToken } from "./crypto";
 
 export type RequestMeta = {
@@ -20,7 +21,7 @@ function clientIp(headers: Headers): string | null {
   return /^[0-9a-fA-F:.]+$/.test(ip) ? ip : null;
 }
 
-function readCookie(headers: Headers, name: string): string | null {
+export function readCookie(headers: Headers, name: string): string | null {
   const raw = headers.get("cookie");
   if (!raw) return null;
   for (const part of raw.split(";")) {
@@ -78,6 +79,28 @@ export function route<P = Record<string, never>>(
       return withDeviceCookie(res, meta.newDeviceToken);
     } catch (err) {
       return withDeviceCookie(errorResponse(err), meta.newDeviceToken);
+    }
+  };
+}
+
+export type StoreHandlerContext = { actor: Actor; meta: RequestMeta; store: StoreAuth };
+
+/**
+ * Wraps a route used only by a store device's paired browser (D-41). It authenticates by the pairing
+ * cookie, not a sign-in, and never sets the employee device cookie.
+ */
+export function storeRoute(handler: (req: Request, ctx: StoreHandlerContext) => Promise<Response | unknown>) {
+  return async (req: Request): Promise<Response> => {
+    const meta = requestMeta(req);
+    try {
+      const store = await authenticateStore(readCookie(req.headers, STORE_COOKIE));
+      if (!store) fail("UNAUTHENTICATED", "This computer isn't set up as a store device.");
+      const result = await handler(req, { actor: store.actor, meta: { ...meta, deviceToken: null }, store });
+      const res = result instanceof Response ? result : Response.json(result ?? { ok: true });
+      res.headers.set("cache-control", "no-store");
+      return res;
+    } catch (err) {
+      return errorResponse(err);
     }
   };
 }

@@ -48,6 +48,7 @@ const MANAGER_A = access([
   ["corrections.decide", ["A"]],
   ["evidence.view", ["A"]],
   ["devices.approve", ["A"]],
+  ["store_devices.manage", ["A"]],
   ["duty.manage", ["A"]],
   ["temp.manage", ["A"]],
   ["sessions.verify", ["A"]],
@@ -224,6 +225,8 @@ describe("navigation", () => {
     expect(consoleNav(MANAGER_A).map((i) => i.href)).toContain("/console/phone-requests");
     expect(exec).not.toContain("/console/phone-requests");
     expect(everything).toContain("/console/phone-requests");
+    expect(consoleNav(MANAGER_A).map((i) => i.href)).toContain("/console/store-devices");
+    expect(exec).not.toContain("/console/store-devices");
   });
   it("shows scheduling pages to managers, read-only ones to executives, and leave only to leave and pay staff", () => {
     const mgr = consoleNav(MANAGER_A).map((i) => i.href);

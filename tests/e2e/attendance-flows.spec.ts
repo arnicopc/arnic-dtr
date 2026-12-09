@@ -702,3 +702,53 @@ test("registered phones: a second phone is flagged, the employee asks to switch,
   await ana.goto("/");
   await expect(ana.getByText("This isn't your registered phone.", { exact: false })).toBeVisible();
 });
+
+test("store device: a manager sets up the store computer, an employee scans it, and disabling stops it", async () => {
+  // The manager's desktop browser plays the store's computer; setting it up signs the manager out there.
+  await mgr.goto("/console/store-devices");
+  await expect(mgr.getByRole("heading", { name: "Store devices" })).toBeVisible();
+  await expectAccessible(mgr, "store devices");
+  await mgr.getByRole("button", { name: "New store device" }).click();
+  await mgr.getByLabel("Name").fill("Counter laptop");
+  await mgr.getByRole("button", { name: "Create" }).click();
+  await expect(mgr.getByText("Store device created.")).toBeVisible();
+  const row = mgr.getByRole("row", { name: /Counter laptop/ });
+  await expect(row.getByText("Not set up yet")).toBeVisible();
+  await row.getByRole("button", { name: "Set up this computer" }).click();
+  await mgr.getByRole("alertdialog").getByRole("button", { name: "Set up this computer" }).click();
+
+  await mgr.waitForURL("**/store");
+  await expect(mgr.getByRole("heading", { name: "Main Office" })).toBeVisible();
+  await expect(mgr.getByRole("img", { name: /Attendance QR code/ })).toBeVisible();
+  await expectAccessible(mgr, "store QR");
+  await mgr.emulateMedia({ colorScheme: "dark" });
+  await expectAccessible(mgr, "store QR (dark)");
+  await mgr.emulateMedia({ colorScheme: "light" });
+
+  const qr = await mgr.request.get("/api/store/qr");
+  expect(qr.ok()).toBeTruthy();
+  const { url } = (await qr.json()) as { url: string };
+  await bea.goto(new URL(url).pathname + new URL(url).search);
+  await expect(bea.getByText("Counter laptop")).toBeVisible();
+  await bea.getByRole("button", { name: /Confirm clock-(in|out)/ }).click();
+  // Bea recorded attendance moments ago in an earlier step, so the quick-reversal check may ask first.
+  const soon = bea.getByRole("alertdialog", { name: /so soon/ });
+  const done = bea.getByRole("heading", { name: /Clocked (in|out)/ });
+  await expect(soon.or(done)).toBeVisible();
+  if (await soon.isVisible()) await soon.getByRole("button", { name: /^Yes/ }).click();
+  await expect(done).toBeVisible();
+  await expect(bea.getByText("Store device", { exact: true })).toBeVisible();
+  await expect(mgr.getByRole("listitem").filter({ hasText: "Bea" })).toBeVisible({ timeout: 15_000 });
+
+  await superuser.goto("/console/store-devices");
+  await superuser
+    .getByRole("row", { name: /Counter laptop/ })
+    .getByRole("button", { name: "Disable" })
+    .click();
+  await superuser.getByLabel("Reason").fill("Laptop replaced");
+  await superuser.getByRole("alertdialog").getByRole("button", { name: "Disable" }).click();
+  await expect(superuser.getByText("Store device disabled.")).toBeVisible();
+  expect((await mgr.request.get("/api/store/qr")).status()).toBe(401);
+  await mgr.reload();
+  await expect(mgr.getByRole("heading", { name: "This computer isn't set up as a store device." })).toBeVisible();
+});

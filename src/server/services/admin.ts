@@ -20,6 +20,7 @@ import { enforce, permitted } from "../policies";
 import { can } from "../access";
 import type { Permission } from "@/lib/permissions-catalogue";
 import { accessOf, auditActor, auditMeta, type ServiceCtx } from "./context";
+import { peopleOnly } from "../people";
 
 const roleEnum = z.enum(["employee", "manager", "admin"]);
 
@@ -119,7 +120,8 @@ export async function updateUser(ctx: ServiceCtx, id: string, input: z.input<typ
   const data = updateUserSchema.parse(input);
   return db.transaction(async (tx) => {
     const [before] = await tx.select().from(user).where(eq(user.id, id)).for("update");
-    if (!before) fail("NOT_FOUND", "User not found.");
+    // Store devices (D-41) are managed only from the store devices screen.
+    if (!before || before.isStoreDevice) fail("NOT_FOUND", "User not found.");
     if (id === ctx.actor.id && data.active === false) fail("FORBIDDEN", "You cannot deactivate your own account.");
     if (data.active === false && before.isSuperuser) await assertAnotherSuperuser(tx, id);
     const role = data.role ?? before.role;
@@ -169,7 +171,7 @@ export async function listUsers(ctx: ServiceCtx, q?: string) {
   const rows = await db
     .select()
     .from(user)
-    .where(q ? or(ilike(user.name, `%${q}%`), ilike(user.username, `%${q}%`)) : undefined)
+    .where(and(peopleOnly(), q ? or(ilike(user.name, `%${q}%`), ilike(user.username, `%${q}%`)) : undefined))
     .orderBy(asc(user.name))
     .limit(500);
   const counts = await db

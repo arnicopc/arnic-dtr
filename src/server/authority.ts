@@ -2,9 +2,11 @@ import { and, eq, gt, isNull, lte } from "drizzle-orm";
 import type { DbOrTx } from "./db";
 import {
   dutyAssignments,
+  storeDevicePairings,
   tempVerifierGrants,
   user,
   verificationSessions,
+  workplaces,
   type DutyAssignment,
   type TempVerifierGrant,
   type VerificationSession,
@@ -111,6 +113,33 @@ export async function resolveAuthority(
           valid: false,
           code: "AUTHORITY_EXPIRED",
           message: "Temporary verifier authority has expired or was revoked.",
+        };
+      }
+      return { valid: true };
+    }
+    case "store_device": {
+      // D-41: valid only while the session's browser is still the device's paired browser.
+      if (now >= session.authorityEndsAt) {
+        return {
+          valid: false,
+          code: "AUTHORITY_EXPIRED",
+          message: "The store device session has reached its time limit.",
+        };
+      }
+      const [pairing] = await db
+        .select({ endedAt: storeDevicePairings.endedAt, isStoreDevice: user.isStoreDevice })
+        .from(storeDevicePairings)
+        .innerJoin(user, eq(user.id, storeDevicePairings.storeDeviceId))
+        .where(eq(storeDevicePairings.id, session.storePairingId!));
+      const [workplace] = await db
+        .select({ active: workplaces.active })
+        .from(workplaces)
+        .where(eq(workplaces.id, session.workplaceId));
+      if (!pairing || pairing.endedAt || !pairing.isStoreDevice || !workplace?.active) {
+        return {
+          valid: false,
+          code: "AUTHORITY_EXPIRED",
+          message: "This store device has been unpaired or disabled.",
         };
       }
       return { valid: true };

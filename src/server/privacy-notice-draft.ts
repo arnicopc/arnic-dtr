@@ -9,6 +9,7 @@ This notice explains how Arnic DTR handles your personal information when you re
 - **Attendance records:** each clock-in and clock-out, the official server time, who verified it, and under what authority.
 - **Verification signals, captured only at the moment you record attendance or start a verification session:** your phone's location (if you allow it), your IP address, browser details and a device identifier stored in a browser cookie.
 - **Your registered phone:** the first phone you use is registered as yours, identified by that device cookie and a short description of the phone and browser (for example "Safari on iPhone"). Attendance from another phone is still recorded but flagged for review. Requests to change phones, and the decisions on them, are kept.
+- **Store computers:** at a store where one person works alone, the store's own computer may show the QR code. Its location is checked each time it starts showing the code. Records you make by scanning it show "Verified by store device".
 - **Review records:** flags, correction requests and decisions about your attendance.
 - **Work schedules, overtime requests and leave:** your schedule, rest days, overtime and rest-day work requests and their decisions, and leave you take, including the type of leave.
 - **Pay information:** your employee code, department, designation, hire and separation dates, birthday, daily rate history, tax status, payment method, payslips, loans and deductions, and your pay totals for the year.

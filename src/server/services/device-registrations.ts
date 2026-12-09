@@ -18,6 +18,7 @@ import { fail } from "../errors";
 import { enforce, permitted } from "../policies";
 import { describePhone } from "@/lib/user-agent";
 import { accessOf, auditActor, auditMeta, type ServiceCtx } from "./context";
+import { peopleOnly } from "../people";
 
 /** Registered phones (D-40, BR-63): status, requests, decisions, removal and history. */
 
@@ -428,6 +429,7 @@ export async function listRegisteredPhones(ctx: ServiceCtx) {
     .where(
       and(
         eq(user.active, true),
+        peopleOnly(),
         ids === null
           ? undefined
           : inArray(user.homeWorkplaceId, ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),

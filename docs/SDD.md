@@ -153,6 +153,7 @@ Three ideas run through the design:
 - **BR-61** The verifier's location is checked when a session starts. A verifier outside the geofence raises a session-level `verifier_outside_geofence` flag.
 - **BR-62** A device ID (a random, long-lived, httpOnly cookie) is recorded on every scan and exception. Employees can use any device. A device used by more than one account in a session or a day raises `shared_device`. A device that isn't the employee's registered phone raises `unregistered_device` (BR-63). `new_device` is no longer raised (amended by D-40).
 - **BR-63** Each employee has at most one registered phone, and a phone is registered to at most one employee. The first phone an employee signs in or records attendance on is registered automatically, unless it is registered to someone else. Attendance from another phone is recorded and flagged `unregistered_device`, with a note saying whether the phone is unknown or registered to another employee. To change phones the employee requests it from the new phone and a person with `devices.approve` for their home workplace approves or rejects (reason required). That person can also remove a registration (reason required), after which the next phone used is registered automatically. Nobody decides or removes their own, superusers included. All of it is audited. The phone is identified by the device cookie, so another browser, a private window, cleared data or an iPhone home-screen app counts as another phone.
+- **BR-64** **Store devices** (D-41) are for workplaces where one person works alone. A store device is a non-person verifier belonging to one workplace: it can only show that workplace's QR code, never records attendance, never holds permissions and never appears in people lists. A person with `store_devices.manage` for the workplace sets it up on the store's own computer while signed in there; that browser is paired by a long-lived httpOnly cookie (only its hash is stored) and the person is signed out in it. Pairing again elsewhere unpairs the old browser. The paired browser's Store QR page starts a `store_device` session automatically and restarts it after `store_device_session_max_h` (16), checking the computer's location at every start (outside or unavailable raises `verifier_outside_geofence`). Events are `verified` with verifier type `store_device`. Unpairing or disabling ends its session immediately. Everything else is unchanged: leads, temporary verifiers and managers can still verify there, the employee's registered-phone and geofence checks apply, and exception clock-out is available whenever no session is active.
 
 #### Records, review and audit
 
@@ -195,7 +196,7 @@ Three ideas run through the design:
 | D-08 | Duty grace | Approved | 15 minutes, set by admin; out-of-window only through an exception duty assignment |
 | D-09 | Cooldown and long shift | Approved | 2-minute idempotent cooldown; 16-hour maximum open shift, flagged |
 | D-10 | Retention | Approved | 90-day evidence retention, subject to privacy review |
-| D-11 | Lead clock-in with no other verifier present | Approved (recommended option) | Lead-only exception clock-in, always flagged (BR-43) |
+| D-11 | Lead clock-in with no other verifier present | Approved (recommended option) | Lead-only exception clock-in, always flagged (BR-43). For workplaces where one person always works alone, see D-41 |
 | D-12 | Temporary verifiers on clock-in | Approved (recommended option) | Allowed for both clock-in and clock-out, labelled and reported (BR-35) |
 | D-13 | Two-factor authentication | Approved (recommended option) | TOTP required for leads, managers and admins in the MVP |
 | D-14 | Manager sessions | Approved (recommended option) | Allowed at any time at assigned workplaces; at most 12 hours per session; audited |
@@ -216,6 +217,7 @@ Three ideas run through the design:
 | D-38 | Parallel run | Built 2026-11-06 | Each run can be compared with the old system's payroll CSV; differences are listed per employee and nothing is saved |
 | D-39 | Unworked regular holidays | Added 2026-11-06 at the owner's request | Setting *Pay unworked regular holidays* (default on, as Article 94 of the Labor Code requires). Off pays regular holidays only to those who work them; only appropriate if the business is exempt (for example a retail or service business regularly employing fewer than 10 workers). Accountant to confirm |
 | D-40 | Registered phones | Approved 2026-11-30 by the owner | One registered phone per employee, registered automatically on first use; other phones are allowed but flagged `unregistered_device`; replacement needs approval by someone with the new `devices.approve` permission (in the Manager preset). Passkeys deferred. See OpenSpec change `registered-devices`. Supersedes D-04 |
+| D-41 | Store devices for single-staff workplaces | Approved 2026-12-09 by the owner | A store's own computer, set up on site by a manager, shows the QR code as a non-person verifier (`store_device`), so a lone employee's attendance is verified without daily exception flags. Accepted trade-off: no person witnesses the scan; the proof is the paired store computer, the employee's registered phone and the geofence. Opt-in per workplace; all existing verification is unchanged. Permission `store_devices.manage` (Manager preset). See OpenSpec change `store-devices` |
 | D-23 | Payroll placement | Approved 2026-11-06 | A section of this app and database, not a separate site |
 | D-24 | Source of paid time | Approved 2026-11-06 | Only effective attendance, schedules and approved overtime or rest-day requests; nobody types hours |
 | D-25 | Payroll controls | Approved 2026-11-06 | Preparer ≠ approver; released payslips locked by trigger; later changes become retroactive adjustments |
@@ -321,6 +323,7 @@ docs/SDD.md
 | View evidence (GPS, IP, device) | own | — | — | ✓ within scope, audited | — |
 | Request a phone change | ✓ own | ✓ own | ✓ own | ✓ own | — |
 | Approve phone changes, remove a registration (`devices.approve`) | — | — | — | ✓ within scope, not own | — |
+| Create, set up, unpair or disable store devices (`store_devices.manage`) | — | — | — | ✓ within scope | — |
 | Users, workplaces, settings, notices | — | — | — | — | ✓ |
 | Update or delete attendance events | **nobody** | **nobody** | **nobody** | **nobody** | **nobody** |
 
@@ -469,6 +472,12 @@ device_registrations(id, user_id fk, device_token_hash, user_agent null,
   source enum(first_use, approved_request), request_id fk null, registered_at,
   ended_at null, ended_reason enum(replaced, removed) null, ended_by fk null, ended_note null,
   UNIQUE (user_id) WHERE ended_at IS NULL, UNIQUE (device_token_hash) WHERE ended_at IS NULL)
+-- store devices (D-41): user.is_store_device marks the non-person verifier; its one paired browser:
+store_device_pairings(id, store_device_id fk user, token_hash UNIQUE, paired_by fk, paired_at,
+  latitude null, longitude null, accuracy_m null, geo_status, user_agent null,
+  ended_at null, ended_reason enum(unpaired, replaced, disabled) null, ended_by fk null, ended_note null,
+  UNIQUE (store_device_id) WHERE ended_at IS NULL)
+-- verification_sessions.store_pairing_id fk null; authority_type and verifier_type gain store_device
 device_change_requests(id, user_id fk, device_token_hash, user_agent null, reason null,
   status enum(pending, approved, rejected, cancelled), requested_at,
   decided_by fk null, decided_at null, decision_reason null,
@@ -952,6 +961,7 @@ Every endpoint is called by every role and state: lead outside the window, ended
 | v3.4 | 2026-11-06 | Payroll phase 4 built: payroll register, monthly contributions and withholding-tax reports (full numbers audited on download), leave balances CSV, comparison with the old system for the parallel run, payslip screenshot tests, a full-period test from QR scans to the released payslip, payroll chapters in the user manual, and the payroll sections of the privacy notice draft for DPO review (D-33 to D-38, section 19.5). |
 | v3.5 | 2026-11-18 | Hosting decided (D-19): Render, Singapore region, about $14 a month; step-by-step setup added to `docs/DEPLOYMENT.md`. Next.js updated from 16.4.4 to 16.4.6 for a published security advisory, with `experimental.agentUpgrade: "security"` in `next.config.ts`. |
 | v3.6 | 2026-11-30 | Registered phones (D-40, BR-62 amended, BR-63, OpenSpec change `registered-devices`): one phone per employee registered on first use, `unregistered_device` flag instead of `new_device`, manager-approved replacement with the `devices.approve` permission, tables `device_registrations` and `device_change_requests`. |
+| v3.7 | 2026-12-09 | Store devices for single-staff workplaces (D-41, BR-64, OpenSpec change `store-devices`): a paired store computer shows the QR code as a `store_device` verifier; permission `store_devices.manage`; setting `store_device_session_max_h`; table `store_device_pairings`. Additive: existing verification unchanged. Also fixed `npm run maintenance` (server-only import). |
 
 ---
 

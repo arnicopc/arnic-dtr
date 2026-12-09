@@ -32,6 +32,7 @@ import {
 } from "@/lib/gov-ids";
 import { DEFAULT_TZ } from "@/lib/time";
 import { accessOf, auditActor, auditMeta, type ServiceCtx } from "./context";
+import { peopleOnly } from "../people";
 
 const creator = alias(user, "creator");
 const reason = z.string().trim().min(3, "A reason is required.").max(500);
@@ -364,6 +365,7 @@ export async function listPayRecords(ctx: ServiceCtx) {
     .leftJoin(workplaces, eq(workplaces.id, user.homeWorkplaceId))
     .leftJoin(employeePayProfiles, eq(employeePayProfiles.userId, user.id))
     .leftJoin(departments, eq(departments.id, employeePayProfiles.departmentId))
+    .where(peopleOnly())
     .orderBy(asc(user.name));
   const rates = await db.select().from(payRates);
   const scheduled = new Set(

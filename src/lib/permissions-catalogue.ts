@@ -48,6 +48,12 @@ export const PERMISSIONS = {
     group: "Operations",
     orgWide: false,
   },
+  "store_devices.manage": {
+    label: "Manage store devices",
+    help: "Create store devices, set up a store's computer to show the QR code, and unpair or disable them.",
+    group: "Operations",
+    orgWide: false,
+  },
   "schedules.manage": {
     label: "Manage work schedules",
     help: "Schedule templates, schedule assignments and one-day changes for employees based here, and local holidays.",
@@ -147,6 +153,7 @@ export const PRESETS = {
       "duty.manage",
       "temp.manage",
       "sessions.verify",
+      "store_devices.manage",
       ...TEAM_SCHEDULING_PERMISSIONS,
     ],
   },

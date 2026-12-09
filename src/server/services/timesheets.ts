@@ -20,6 +20,7 @@ import { scheduleFor } from "../timesheets/schedule";
 import { DEFAULT_TZ } from "@/lib/time";
 import { holidaysBetween, loadScheduleSource } from "./schedules";
 import { accessOf, type ServiceCtx } from "./context";
+import { peopleOnly } from "../people";
 
 export const rangeSchema = z
   .object({
@@ -181,6 +182,7 @@ export async function teamTimesheets(
     .where(
       and(
         eq(user.active, true),
+        peopleOnly(),
         scope === "all" && !query.workplaceId
           ? undefined
           : inArray(user.homeWorkplaceId, ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),

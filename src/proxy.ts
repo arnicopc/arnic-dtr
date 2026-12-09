@@ -14,5 +14,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|sign-in|two-factor|dev/gallery|favicon.ico|.*\\.(?:png|svg|ico|webmanifest|txt)$).*)"],
+  // `store` is a store device's QR page (D-41): it authenticates by its pairing cookie, not a sign-in.
+  matcher: [
+    "/((?!api|_next|sign-in|two-factor|store(?:/|$)|dev/gallery|favicon.ico|.*\\.(?:png|svg|ico|webmanifest|txt)$).*)",
+  ],
 };

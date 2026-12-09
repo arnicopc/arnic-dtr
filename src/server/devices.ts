@@ -13,6 +13,15 @@ export const isDeviceToken = (value: string | null | undefined): value is string
 /** Whether the device cookie should carry the Secure attribute. */
 export const deviceCookieSecure = () => (process.env.APP_URL ?? "").startsWith("https://");
 
+/** The pairing cookie of a store device's browser (D-41). */
+export const STORE_COOKIE = "dtr_store";
+
+/** The Set-Cookie header value for a store device's pairing cookie. */
+export function storeCookieHeader(token: string): string {
+  const secure = deviceCookieSecure() ? "; Secure" : "";
+  return `${STORE_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${DEVICE_COOKIE_MAX_AGE_S}${secure}`;
+}
+
 /** The Set-Cookie header value for the long-lived, httpOnly device cookie. */
 export function deviceCookieHeader(token: string): string {
   const secure = deviceCookieSecure() ? "; Secure" : "";

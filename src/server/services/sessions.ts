@@ -263,3 +263,70 @@ export async function sessionWithDetails(conn: DbOrTx, sessionId: string) {
     .where(eq(verificationSessions.id, sessionId));
   return row ?? null;
 }
+
+export const storeSessionSchema = z.object({ location: locationSchema });
+
+/**
+ * Starts the store device's session in its paired browser, or returns the one already running (D-41).
+ * Like any verifier, its location is checked at every start and a location outside the workplace is flagged.
+ */
+export async function startStoreSession(
+  ctx: ServiceCtx,
+  store: { pairingId: string; workplaceId: string },
+  input: z.input<typeof storeSessionSchema>,
+) {
+  const data = storeSessionSchema.parse(input);
+  return db.transaction(async (tx) => {
+    await tx.select({ id: user.id }).from(user).where(eq(user.id, ctx.actor.id)).for("update");
+    const now = ctx.now ?? (await dbNow(tx));
+    const s = await getSettings(tx);
+    const [workplace] = await tx.select().from(workplaces).where(eq(workplaces.id, store.workplaceId));
+    if (!workplace || !workplace.active) fail("NOT_FOUND", "Workplace not found.");
+
+    const running = await closeStaleSessions(tx, ctx.actor.id, now, s);
+    if (running) return { session: running, flags: [] as string[], started: false };
+
+    const geo = evaluateGeofence(data.location ?? null, workplace);
+    const [session] = await tx
+      .insert(verificationSessions)
+      .values({
+        verifierId: ctx.actor.id,
+        workplaceId: workplace.id,
+        authorityType: "store_device",
+        dutyAssignmentId: null,
+        tempGrantId: null,
+        authorisedById: null,
+        originalLeadId: null,
+        authorityStartsAt: now,
+        authorityEndsAt: addHours(now, s.store_device_session_max_h),
+        startedAt: now,
+        startGeoStatus: geo.status,
+        storePairingId: store.pairingId,
+      })
+      .returning();
+
+    const flags: string[] = [];
+    if (geo.status !== "inside") {
+      await raiseFlag(tx, {
+        employeeId: ctx.actor.id,
+        workplaceId: workplace.id,
+        sessionId: session.id,
+        type: "verifier_outside_geofence",
+        now,
+        note:
+          geo.status === "unavailable"
+            ? "Store device location unavailable at session start."
+            : `Store device about ${Math.round(geo.distanceM!)} m from workplace.`,
+      });
+      flags.push("verifier_outside_geofence");
+    }
+    await audit(tx, auditActor(ctx), {
+      action: "session.start",
+      entityType: "verification_session",
+      entityId: session.id,
+      after: { ...session, startGeoStatus: geo.status },
+      ...auditMeta(ctx),
+    });
+    return { session, flags, started: true };
+  });
+}

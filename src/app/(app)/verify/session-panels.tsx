@@ -20,16 +20,21 @@ type ActiveSessionData = {
   workplaceId: string;
   workplaceName: string;
   timezone: string;
-  authorityType: "duty" | "temporary" | "manager";
+  authorityType: "duty" | "temporary" | "manager" | "store_device";
   authorityEndsAt: string;
 };
 
-const AUTHORITY_LABEL = { duty: "Lead on Duty", temporary: "Temporary verifier", manager: "Manager" } as const;
+const AUTHORITY_LABEL = {
+  duty: "Lead on Duty",
+  temporary: "Temporary verifier",
+  manager: "Manager",
+  store_device: "Store device",
+} as const;
 
 const noopSubscribe = () => () => {};
 
 /** Keeps the screen awake while the QR code is shown. Reports false when the browser can't. */
-function useWakeLock(enabled: boolean) {
+export function useWakeLock(enabled: boolean) {
   const supported = useSyncExternalStore(
     noopSubscribe,
     () => "wakeLock" in navigator,
@@ -59,7 +64,7 @@ function useWakeLock(enabled: boolean) {
   return supported && !failed;
 }
 
-function CountdownRing({ remaining, total }: { remaining: number; total: number }) {
+export function CountdownRing({ remaining, total }: { remaining: number; total: number }) {
   const r = 18;
   const c = 2 * Math.PI * r;
   const fraction = Math.max(0, Math.min(1, remaining / total));

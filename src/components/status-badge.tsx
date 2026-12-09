@@ -1,4 +1,5 @@
 import {
+  Monitor,
   AlarmClockPlus,
   BadgeCheck,
   CalendarOff,
@@ -46,6 +47,7 @@ export const STATUS = {
   lead: { tone: "verified", icon: ShieldCheck, label: "Lead on Duty" },
   leadException: { tone: "unverified", icon: ShieldCheck, label: "Lead (exception duty)" },
   manager: { tone: "corrected", icon: ShieldCheck, label: "Manager" },
+  storeDevice: { tone: "verified", icon: Monitor, label: "Store device" },
   pending: { tone: "neutral", icon: Clock, label: "Pending" },
   approved: { tone: "verified", icon: BadgeCheck, label: "Approved" },
   rejected: { tone: "flagged", icon: CircleX, label: "Rejected" },
@@ -108,6 +110,8 @@ export function verifierStatus(verifierType: string | null | undefined): StatusK
       return "temporary";
     case "manager":
       return "manager";
+    case "store_device":
+      return "storeDevice";
     default:
       return null;
   }

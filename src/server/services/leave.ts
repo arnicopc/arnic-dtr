@@ -13,6 +13,7 @@ import { isLocalDate, type LocalDate } from "../timesheets/dates";
 import { scheduleFor } from "../timesheets/schedule";
 import { employeeInScope, holidaysBetween, loadScheduleSource } from "./schedules";
 import { accessOf, auditActor, auditMeta, type ServiceCtx } from "./context";
+import { peopleOnly } from "../people";
 
 const recorder = alias(user, "recorder");
 const reason = z.string().trim().min(3, "A reason is required.").max(500);
@@ -236,7 +237,7 @@ export async function leaveOverview(ctx: ServiceCtx, year: number) {
     })
     .from(user)
     .leftJoin(workplaces, eq(workplaces.id, user.homeWorkplaceId))
-    .where(and(eq(user.active, true), scope === "all" ? undefined : inArray(user.homeWorkplaceId, ids)))
+    .where(and(eq(user.active, true), peopleOnly(), scope === "all" ? undefined : inArray(user.homeWorkplaceId, ids)))
     .orderBy(asc(user.name));
   const userIds = people.map((p) => p.id);
   const types = await listLeaveTypes();

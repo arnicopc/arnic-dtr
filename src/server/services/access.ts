@@ -243,6 +243,7 @@ export async function setSuperuser(ctx: ServiceCtx, userId: string, input: z.inp
   return db.transaction(async (tx) => {
     enforce(canChangeAccess(ctx.actor, await accessOf(tx, ctx), userId));
     const target = await lockEmployee(tx, userId);
+    if (target.isStoreDevice) fail("NOT_FOUND", "User not found.");
     if (target.isSuperuser === data.value) return { isSuperuser: data.value };
     if (data.value && !target.active) fail("INVALID_STATE", "This account is deactivated.");
     if (!data.value) await assertAnotherSuperuser(tx, userId);

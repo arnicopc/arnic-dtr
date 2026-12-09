@@ -8,6 +8,7 @@ import { dbNow } from "../clock";
 import { getSettings } from "../settings";
 import { myTempAuthority } from "./temp-authority";
 import { accessOf, type ServiceCtx } from "./context";
+import { peopleOnly } from "../people";
 
 export type StartOption = {
   workplaceId: string;
@@ -65,7 +66,7 @@ export async function leadCandidates() {
   return db
     .select({ id: user.id, name: user.name, username: user.username })
     .from(user)
-    .where(and(eq(user.isLeadEligible, true), eq(user.active, true)))
+    .where(and(eq(user.isLeadEligible, true), eq(user.active, true), peopleOnly()))
     .orderBy(asc(user.name));
 }
 
@@ -75,7 +76,9 @@ export async function grantCandidates(ctx: ServiceCtx) {
   return db
     .select({ id: user.id, name: user.name, username: user.username, homeWorkplaceId: user.homeWorkplaceId })
     .from(user)
-    .where(and(eq(user.tempVerifierEligible, true), eq(user.active, true), inArray(user.homeWorkplaceId, ids)))
+    .where(
+      and(eq(user.tempVerifierEligible, true), eq(user.active, true), peopleOnly(), inArray(user.homeWorkplaceId, ids)),
+    )
     .orderBy(asc(user.name));
 }
 

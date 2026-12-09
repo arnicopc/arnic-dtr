@@ -51,7 +51,8 @@ export async function api<T>(
   const data = text ? JSON.parse(text) : {};
   if (!res.ok) {
     const e = (data as ApiErrorBody).error ?? { code: "INTERNAL", message: "Something went wrong. Please try again." };
-    if (e.code === "UNAUTHENTICATED" && typeof window !== "undefined") {
+    // Store device pages (D-41) authenticate by pairing cookie and have no sign-in to return to.
+    if (e.code === "UNAUTHENTICATED" && typeof window !== "undefined" && !url.startsWith("/api/store/")) {
       // Outside React: a full navigation also drops any stale client state for the signed-out user.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = `/sign-in?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;

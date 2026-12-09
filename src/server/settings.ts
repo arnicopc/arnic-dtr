@@ -41,6 +41,11 @@ export const SETTING_DEFINITIONS = {
     schema: z.number().int().min(1).max(24),
     label: "Maximum manager session (hours)",
   },
+  store_device_session_max_h: {
+    default: 16,
+    schema: z.number().int().min(1).max(24),
+    label: "Store device session length (hours)",
+  },
   cooldown_s: {
     default: 120,
     schema: z.number().int().min(0).max(900),

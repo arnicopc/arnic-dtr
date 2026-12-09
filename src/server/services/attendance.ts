@@ -83,6 +83,8 @@ export function verifierTypeFor(session: VerificationSession, dutyIsException: b
       return "temporary" as const;
     case "manager":
       return "manager" as const;
+    case "store_device":
+      return "store_device" as const;
   }
 }
 
